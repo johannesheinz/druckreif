@@ -1,9 +1,10 @@
 PROGRAM = build/druckreif
+VERSION ?= dev
 
-.PHONY: help setup build test docker docker-test samples scan clean
+.PHONY: help setup build test docker docker-test samples scan release-files clean
 
 help: ## Show this list
-	@awk -F ':.*## ' '/^[a-z-]+:.*## /{printf "make %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk -F ':.*## ' '/^[a-z-]+:.*## /{printf "make %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 setup: ## Download the fonts, build the program and check the tools
 	python3 tools/fetch_fonts.py
@@ -11,7 +12,7 @@ setup: ## Download the fonts, build the program and check the tools
 	$(PROGRAM) doctor --backend typst
 
 build: ## Build the program: build/druckreif
-	go build -o $(PROGRAM) ./cmd/druckreif
+	go build -ldflags "-X main.version=$(VERSION)" -o $(PROGRAM) ./cmd/druckreif
 
 test: build ## Run all tests except Docker (needs Tectonic, Poppler and qpdf)
 	@test -z "$$(gofmt -l cmd)" || { echo "run gofmt -w cmd"; exit 1; }
@@ -21,7 +22,7 @@ test: build ## Run all tests except Docker (needs Tectonic, Poppler and qpdf)
 	python3 tests/servers.py $(PROGRAM)
 
 docker: ## Build the Docker image druckreif
-	docker build --file docker/Dockerfile --tag druckreif .
+	docker build --file docker/Dockerfile --build-arg VERSION=$(VERSION) --tag druckreif .
 
 docker-test: docker ## Test the Docker image
 	python3 tests/docker.py
@@ -31,6 +32,9 @@ samples: build ## Render sample PDFs to build/samples and the pictures in docs/t
 
 scan: docker ## List the contents of the Docker image and its known vulnerabilities
 	python3 tools/scan.py
+
+release-files: ## Pack the program for every platform: make release-files VERSION=1.0.0
+	python3 tools/build_release.py $(VERSION)
 
 clean: ## Delete everything in build
 	rm -rf build

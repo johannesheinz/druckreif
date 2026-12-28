@@ -38,6 +38,6 @@ body:
     id: versions
     attributes:
       label: System and versions
-      description: Your operating system, and the output of "druckreif doctor" (not needed for Docker).
+      description: Your operating system, and the output of "druckreif --version" and "druckreif doctor".
     validations:
       required: true

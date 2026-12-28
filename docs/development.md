@@ -57,6 +57,23 @@ The command line, the server and MCP all use this one path.
 
 **Update Pandoc, Typst or Tectonic by hand:** change the version, addresses and checksums in `docker/tools.json` (Tectonic: `tests/tools.json`), the version in `cmd/druckreif/tools.go` and the guides, and for Typst also in `tools/scan.py`. Then run all tests and look at the samples.
 
+## Publish a release
+
+1. Check that `main` is ready: the last checks passed, and nothing is open in the [release checklist](docker-release-checklist.md).
+2. Choose the version: a new last number for fixes, a new middle number for features, and a new first number if existing use breaks.
+3. Push a tag: `git tag -a v1.0.0 -m "druckreif 1.0.0" && git push origin v1.0.0`
+
+GitHub Actions then runs all tests and the scan, and only if they pass, it publishes:
+
+- the program for macOS and Linux, each for arm64 and amd64, with checksums
+- the image `ghcr.io/OWNER/druckreif` for arm64 and amd64, with the version and as `latest`
+- the list of contents (SBOM) of the image, and the source of Pandoc, which its license requires
+- signatures. Check a download with `gh attestation verify FILE --repo OWNER/REPOSITORY`
+
+If a step fails, the release stays a hidden draft. Delete the draft and fix the problem. If the image was not published yet, you can use the version again, otherwise take the next one.
+
+To try the packing on your computer: `make release-files VERSION=1.0.0`.
+
 ## Common problems
 
 - **A test document changed?** `python3 tests/build_documents.py` builds the ZIP files again.

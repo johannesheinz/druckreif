@@ -4,10 +4,10 @@ The image is built and tested locally. These items are open before anyone else c
 
 ## Must be done
 
-- [ ] **Pandoc source (GPL).** Publish the complete source of Pandoc 3.15 next to the image, including its Haskell libraries. A link is not enough.
+- [ ] **Pandoc source (GPL).** Every release includes it, see `tools/pandoc_source.py`. The list of libraries comes from texts in the program, so one could be missing. Compare it once with a real build plan of Pandoc.
 - [ ] **Missing license texts.** Collect the notices of the libraries inside the official Pandoc program, and check that Typst's `NOTICE` covers its libraries. See [third-party notices](../THIRD-PARTY-NOTICES.md).
-- [ ] **Publishing itself.** Choose a registry, and publish from a clean automated build, not from a laptop. Use version tags, not only `latest`, and one tag for arm64 and amd64 together.
-- [ ] **SBOM and signature.** Attach the SBOM and sign the image, so that users can check where it comes from. `make scan` writes the SBOM, but nothing is attached or signed yet, and only the image for this computer's processor is scanned.
+- [ ] **First release.** The release workflow has never run, because there is no GitHub project yet. Try it with a private project first. Signing is skipped there.
+- [ ] **amd64 or arm64.** The release scans only the amd64 image. The contents are the same versions, but the arm64 one is not scanned.
 - [ ] **Security contact.** `SECURITY.md` exists. Turn on "Private vulnerability reporting" in the settings of the GitHub project, or the described button is missing.
 
 ## Should be done

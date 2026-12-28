@@ -46,7 +46,7 @@ const dialect = " The input is GitHub Flavored Markdown with footnotes, alerts a
 	" (title, author, date, lang, toc). Raw HTML and remote images are rejected."
 
 func newMCPServer(r *renderer) *mcp.Server {
-	server := mcp.NewServer(&mcp.Implementation{Name: "druckreif", Version: "0.1.0"}, nil)
+	server := mcp.NewServer(&mcp.Implementation{Name: "druckreif", Version: version}, nil)
 	closed := false
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "list_themes", Description: "Lists the built-in themes for PDFs.",

@@ -17,16 +17,18 @@ COPY go.mod go.sum ./
 RUN go mod download
 COPY cmd/ cmd/
 ARG TARGETARCH
-RUN CGO_ENABLED=0 GOOS=linux GOARCH="$TARGETARCH" go build -trimpath -ldflags="-s -w" -o /program/druckreif ./cmd/druckreif
+ARG VERSION=dev
+RUN CGO_ENABLED=0 GOOS=linux GOARCH="$TARGETARCH" go build -trimpath -ldflags="-s -w -X main.version=$VERSION" -o /program/druckreif ./cmd/druckreif
 COPY docker/collect_licenses.sh /
 RUN sh /collect_licenses.sh /licenses/go-packages
 
 # All programs are static, so the image needs no system files, no shell and no package manager.
 # LaTeX is left out on purpose: Tectonic contains an old PNG library with known vulnerabilities.
 FROM scratch
+ARG VERSION=dev
 LABEL org.opencontainers.image.title="druckreif" \
       org.opencontainers.image.description="Turns Markdown into print-quality PDFs" \
-      org.opencontainers.image.version="0.1.0" \
+      org.opencontainers.image.version="$VERSION" \
       org.opencontainers.image.licenses="MIT AND GPL-2.0-or-later AND Apache-2.0 AND OFL-1.1"
 COPY --from=downloads /root-folders/ /
 COPY --from=downloads /tools/bin/ /usr/local/bin/

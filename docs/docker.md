@@ -26,6 +26,13 @@ druckreif notes.md --theme technical
 - It has no network, a read-only file system, no administrator rights and at most 512 MB of memory.
 - It runs as your user, so the PDFs belong to you.
 
+**Published image:** instead of `make docker`, you can download the image of a release. `OWNER` is the GitHub account of the project:
+
+```bash
+docker pull ghcr.io/OWNER/druckreif:1.0.0
+export DRUCKREIF_IMAGE=ghcr.io/OWNER/druckreif:1.0.0    # also used by docker/compose.yaml
+```
+
 A plain `docker run --rm -v "$PWD:/work" druckreif notes.md` also works, but without these limits, and on Linux user 65532 must be allowed to write to the folder.
 
 ## Common problems

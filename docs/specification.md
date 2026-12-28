@@ -102,6 +102,7 @@ druckreif document.md    # writes document.pdf next to the input
 druckreif document.md --theme technical --backend typst --output other.pdf
 druckreif document.zip --theme ./my-theme.json --backend latex --output document.pdf
 druckreif doctor
+druckreif --version
 ```
 
 -   `--backend` is `typst` unless `latex` is given.

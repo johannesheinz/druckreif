@@ -4,11 +4,21 @@
 
 ## Setup
 
-You need [Go](https://go.dev), Python 3, Pandoc 3.15 and Typst 0.15.1. In the project folder:
+You need Pandoc 3.15 and Typst 0.15.1. On a Mac: `brew install pandoc typst`. Then choose one way:
+
+**Download it** from the releases page of the project on GitHub. There is one archive each for macOS and Linux, for `arm64` (Apple chips) and `amd64` (Intel and AMD). On Windows, use the Linux version in WSL.
+
+```bash
+tar -xzf druckreif-*.tar.gz && cd druckreif-*/
+export PATH="$PWD:$PATH"    # so that "druckreif" works in every folder of this terminal
+druckreif doctor --backend typst
+```
+
+**Or build it yourself.** This also needs [Go](https://go.dev) and Python 3. In the project folder:
 
 ```bash
 make setup
-export PATH="$PWD/build:$PATH"    # so that "druckreif" works in every folder of this terminal
+export PATH="$PWD/build:$PATH"
 ```
 
 ## Examples
@@ -72,6 +82,7 @@ druckreif notes.md --backend latex
 | `raw html is not supported` | Replace the HTML with Markdown. Only `<br>` and comments are allowed |
 | `image not found` | The path starts at the folder of the document |
 | `pandoc must be version ...` | `druckreif doctor` checks for the tested versions. Others may work on the command line, but the result can differ |
-| `cannot find the assets folder` | The program was moved out of the project. Set `DRUCKREIF_HOME` to the project folder |
+| `cannot find the assets folder` | The program was moved out of its folder. Set `DRUCKREIF_HOME` to that folder |
+| macOS says that it cannot check the program | The program is not registered with Apple. If you trust the download, run `xattr -dr com.apple.quarantine .` in its folder |
 
 Every kind of error has its own [exit code](specification.md#exit-codes) for scripts.

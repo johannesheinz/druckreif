@@ -571,6 +571,14 @@ def local_mcp_renders_files_and_text(program):
 
 
 @test
+def program_and_mcp_have_the_same_version(program):
+    result = program.run("--version")
+    expect(result.returncode == 0 and re.fullmatch(r"druckreif \S+\n", result.stdout), f"the version is {result.stdout!r}")
+    with LocalMCP(program, program.folder) as client:
+        expect(client.info["serverInfo"]["version"] == result.stdout.split()[1], f"server is {client.info}")
+
+
+@test
 def local_mcp_replaces_only_on_request(program):
     folder = program.folder / "documents"
     folder.mkdir()

@@ -32,6 +32,6 @@ This repository does not contain them. The Docker image contains the unmodified 
 
 All of them are listed in `go.mod`. The Docker build collects their license texts in `/licenses/go-packages`.
 
-## Before publishing the image
+## Source of Pandoc
 
-Provide the complete source of the exact Pandoc version together with the image, including the Haskell libraries that are linked into it. A link to the upstream repository is not enough. All open items are in the [release checklist](docs/docker-release-checklist.md).
+Every release has the file `pandoc-VERSION-source.tar` with the source of Pandoc, its Haskell libraries, the compiler libraries and GMP. `tools/pandoc_source.py` collects it. The steps to build Pandoc are in `linux/make_artifacts.sh` of its source.
