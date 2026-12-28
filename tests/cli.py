@@ -1,4 +1,4 @@
-"""Runs the corpus against one implementation: python3 conformance/run.py COMMAND [--backend typst|latex] [--filter TEXT] [--keep DIR]"""
+"""Tests the command line with all documents: python3 tests/cli.py COMMAND [--backend typst|latex] [--filter TEXT] [--keep DIR]"""
 import argparse
 import concurrent.futures
 import json
@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CORPUS = ROOT / "corpus"
+DOCUMENTS = ROOT / "tests" / "documents"
 EXISTING = "an existing file"
 
 
@@ -83,7 +83,7 @@ def run_case(command, backend, case, out_dir):
     if "doctor" in case:
         return run_doctor(command, backend, case)
     pdf = out_dir / f"{case['id'].replace('/', '-')}-{backend}.pdf"
-    source, output = CORPUS / case["input"], ["--output", str(pdf)]
+    source, output = DOCUMENTS / case["input"], ["--output", str(pdf)]
     if "copyAs" in case:
         # Without --output, the PDF has to appear next to the input.
         folder = Path(tempfile.mkdtemp(dir=out_dir))
@@ -92,7 +92,7 @@ def run_case(command, backend, case, out_dir):
     pdf.unlink(missing_ok=True)
     if case.get("outputExists"):
         pdf.write_text(EXISTING)
-    args = [a.replace("@corpus", str(CORPUS)) for a in case["args"]]
+    args = [a.replace("@documents", str(DOCUMENTS)) for a in case["args"]]
     result = subprocess.run([*command, str(source), "--backend", backend, *output, *args],
                             input=case.get("stdin", ""), capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     problems = []
@@ -127,7 +127,7 @@ def main():
     parser.add_argument("--filter", default="")
     parser.add_argument("--keep", type=Path)
     options = parser.parse_args()
-    cases = [c for c in json.loads((CORPUS / "cases.json").read_text()) if options.filter in c["id"]]
+    cases = [c for c in json.loads((ROOT / "tests" / "cases.json").read_text()) if options.filter in c["id"]]
     backends = [options.backend] if options.backend else ["typst", "latex"]
     with tempfile.TemporaryDirectory() as temporary, concurrent.futures.ThreadPoolExecutor(4) as pool:
         out_dir = options.keep or Path(temporary)

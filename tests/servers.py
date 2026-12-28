@@ -1,4 +1,4 @@
-"""Tests the HTTP API and the MCP servers of one implementation: python3 conformance/servers.py COMMAND [--filter TEXT]"""
+"""Tests the HTTP API and the MCP servers of one implementation: python3 tests/servers.py COMMAND [--filter TEXT]"""
 import argparse
 import base64
 import concurrent.futures
@@ -20,7 +20,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-CORPUS = ROOT / "corpus"
+DOCUMENTS = ROOT / "tests" / "documents"
 TOKEN = "a-token-for-the-tests-only"
 STATUS = {2: 400, 3: 422, 4: 422, 5: 500, 6: 500, 7: 413}
 TESTS = []
@@ -147,8 +147,8 @@ def encode_form(fields):
 
 
 class LocalMCP:
-    def __init__(self, program, folder):
-        self.process = subprocess.Popen([*program.command, "mcp", "--folder", str(folder)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    def __init__(self, program, folder, *args):
+        self.process = subprocess.Popen([*program.command, "mcp", "--folder", str(folder), *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         stderr=subprocess.PIPE, encoding="utf-8", env=program.environment)
         self.count = 0
         self.info = self.call("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}})
@@ -205,13 +205,13 @@ def expect_error(answer, status, exit_code=None):
 
 @test
 def http_renders_like_the_command_line(program):
-    theme = CORPUS / "themes" / "valid-a5.json"
+    theme = DOCUMENTS / "themes" / "valid-a5.json"
     with program.serve() as server:
         for source, args, fields in [
-            (CORPUS / "valid/readme.md", [], {}),
-            (CORPUS / "valid/handbook.zip", ["--theme", "classic-book"], {"theme": "classic-book"}),
-            (CORPUS / "valid/attachments.zip", ["--theme", str(theme)], {"themeFile": theme}),
-            (CORPUS / "valid/german.md", ["--title", "Größe", "--author", "A", "--date", "heute", "--lang", "de", "--toc"],
+            (DOCUMENTS / "valid/readme.md", [], {}),
+            (DOCUMENTS / "valid/handbook.zip", ["--theme", "classic-book"], {"theme": "classic-book"}),
+            (DOCUMENTS / "valid/attachments.zip", ["--theme", str(theme)], {"themeFile": theme}),
+            (DOCUMENTS / "valid/german.md", ["--title", "Größe", "--author", "A", "--date", "heute", "--lang", "de", "--toc"],
              {"title": "Größe", "author": "A", "date": "heute", "lang": "de", "toc": "true"}),
         ]:
             status, headers, body = server.render(source, **fields)
@@ -225,7 +225,7 @@ def http_renders_like_the_command_line(program):
 @test
 def http_reports_the_language_estimate(program):
     with program.serve() as server:
-        _, headers, _ = server.render(CORPUS / "valid/german.md")
+        _, headers, _ = server.render(DOCUMENTS / "valid/german.md")
         expect("estimated as de" in (headers["Druckreif-Notice"] or ""), f"notice is {headers['Druckreif-Notice']!r}")
 
 
@@ -243,13 +243,13 @@ def http_health_and_themes(program):
 
 @test
 def http_rejects_every_invalid_document(program):
-    cases = [case for case in json.loads((CORPUS / "cases.json").read_text())
-             if case["id"].startswith(("invalid/", "limit/")) and not case["args"] and (CORPUS / case["input"]).is_file()]
+    cases = [case for case in json.loads((ROOT / "tests" / "cases.json").read_text())
+             if case["id"].startswith(("invalid/", "limit/")) and not case["args"] and (DOCUMENTS / case["input"]).is_file()]
     expect(len(cases) > 30, f"only {len(cases)} cases")
     with program.serve() as server:
         for case in cases:
             try:
-                expect_error(server.render(CORPUS / case["input"]), STATUS[case["exit"]], case["exit"])
+                expect_error(server.render(DOCUMENTS / case["input"]), STATUS[case["exit"]], case["exit"])
             except AssertionError as error:
                 raise AssertionError(f"{case['id']}: {error}") from error
         expect(program.leftovers() == [], f"files are left: {program.leftovers()}")
@@ -257,7 +257,7 @@ def http_rejects_every_invalid_document(program):
 
 @test
 def http_rejects_wrong_requests(program):
-    readme = CORPUS / "valid/readme.md"
+    readme = DOCUMENTS / "valid/readme.md"
     with program.serve() as server:
         for name, answer, status, exit_code in [
             ("no form", server.request("POST", "/v1/render", b"# Text", {"Content-Type": "text/markdown"}), 400, 2),
@@ -269,11 +269,11 @@ def http_rejects_wrong_requests(program):
             ("LaTeX", server.render(readme, backend="latex"), 400, 2),
             ("wrong toc", server.render(readme, toc="yes"), 400, 2),
             ("wrong language", server.render(readme, lang="$x$"), 400, 2),
-            ("theme path", server.render(readme, theme=str(ROOT / "shared/themes/modern.json")), 422, 4),
+            ("theme path", server.render(readme, theme=str(ROOT / "assets/themes/modern.json")), 422, 4),
             ("theme with dots", server.render(readme, theme="../themes/modern"), 422, 4),
             ("unknown theme", server.render(readme, theme="none"), 422, 4),
-            ("two themes", server.render(readme, theme="modern", themeFile=CORPUS / "themes/valid-a5.json"), 400, 2),
-            ("invalid theme file", server.render(readme, themeFile=CORPUS / "themes/invalid-nan.json"), 422, 4),
+            ("two themes", server.render(readme, theme="modern", themeFile=DOCUMENTS / "themes/valid-a5.json"), 400, 2),
+            ("invalid theme file", server.render(readme, themeFile=DOCUMENTS / "themes/invalid-nan.json"), 422, 4),
             ("long field", server.render(readme, title="x" * 20_000), 413, 7),
             ("path as file name", server.form("/v1/render", [("document", ("../../x", b"# x"))]), 422, 3),
         ]:
@@ -294,25 +294,25 @@ def http_rejects_large_uploads(program):
                 expect_error(server.form("/v1/render", [("document", ("big.md", b"x" * size))]), 413, 7)
             except (BrokenPipeError, ConnectionResetError):
                 pass  # The server may close the connection before it has read everything.
-        expect(server.render(CORPUS / "valid/readme.md")[0] == 200, "the server does not work any more")
+        expect(server.render(DOCUMENTS / "valid/readme.md")[0] == 200, "the server does not work any more")
         expect(program.leftovers() == [], f"files are left: {program.leftovers()}")
 
 
 @test
 def http_limits_the_queue(program):
     with program.serve() as server, concurrent.futures.ThreadPoolExecutor(12) as pool:
-        answers = list(pool.map(lambda _: server.render(CORPUS / "valid/handbook.zip"), range(12)))
+        answers = list(pool.map(lambda _: server.render(DOCUMENTS / "valid/handbook.zip"), range(12)))
         statuses = sorted(answer[0] for answer in answers)
         expect(set(statuses) == {200, 503}, f"statuses are {statuses}")
         expect(statuses.count(200) >= 5, f"statuses are {statuses}")
         expect(all(answer[1]["Retry-After"] for answer in answers if answer[0] == 503), "Retry-After is missing")
-        expect(server.render(CORPUS / "valid/readme.md")[0] == 200, "the queue stays full")
+        expect(server.render(DOCUMENTS / "valid/readme.md")[0] == 200, "the queue stays full")
 
 
 @test
 def http_cleans_up_after_a_lost_client(program):
     with program.serve() as server:
-        body, kind = encode_form([("document", CORPUS / "valid/handbook.zip")])
+        body, kind = encode_form([("document", DOCUMENTS / "valid/handbook.zip")])
         with socket.create_connection(("127.0.0.1", server.port)) as client:
             client.sendall(f"POST /v1/render HTTP/1.1\r\nHost: localhost\r\nContent-Type: {kind}\r\nContent-Length: {len(body)}\r\n\r\n".encode() + body)
             time.sleep(0.15)
@@ -321,7 +321,7 @@ def http_cleans_up_after_a_lost_client(program):
 
 @test
 def http_needs_the_token(program):
-    readme = CORPUS / "valid/readme.md"
+    readme = DOCUMENTS / "valid/readme.md"
     with program.serve(token=TOKEN) as server:
         expect(server.render(readme)[0] == 200, "the right token is rejected")
         server.token = None
@@ -349,7 +349,7 @@ def http_refuses_unsafe_starts(program):
 
 @test
 def http_rejects_foreign_web_pages(program):
-    body, kind = encode_form([("document", CORPUS / "valid/readme.md")])
+    body, kind = encode_form([("document", DOCUMENTS / "valid/readme.md")])
     with program.serve() as server:
         for headers in ({"Host": "evil.example"}, {"Origin": "https://evil.example"}, {"Sec-Fetch-Site": "cross-site"}):
             for path in ("/v1/render", "/mcp"):
@@ -371,7 +371,7 @@ def http_log_contains_no_document(program):
 
 @test
 def http_allows_latex_on_request(program):
-    readme = CORPUS / "valid/readme.md"
+    readme = DOCUMENTS / "valid/readme.md"
     with program.serve("--allow-latex") as server:
         status, _, body = server.render(readme, backend="latex")
         expect(status == 200, f"status {status}: {body[:300]}")
@@ -386,7 +386,7 @@ def hosted_mcp_renders_text_and_uploads(program):
         expect("path" not in tools["render_document"]["inputSchema"]["properties"], "the hosted server offers file access")
         expect(len(server.tool("list_themes")["structuredContent"]["themes"]) == 5, "themes are missing")
 
-        readme, archive = CORPUS / "valid/readme.md", CORPUS / "valid/attachments.zip"
+        readme, archive = DOCUMENTS / "valid/readme.md", DOCUMENTS / "valid/attachments.zip"
         status, _, body = server.form("/v1/documents", [("document", archive)])
         expect(status == 201, f"upload: status {status}: {body[:300]}")
         for arguments, source in [({"markdown": readme.read_text()}, readme), ({"documentId": json.loads(body)["documentId"]}, archive)]:
@@ -403,19 +403,19 @@ def hosted_mcp_renders_text_and_uploads(program):
 @test
 def hosted_mcp_rejects_wrong_calls(program):
     with program.serve() as server:
-        document = json.loads(server.form("/v1/documents", [("document", CORPUS / "valid/readme.md")])[2])["documentId"]
+        document = json.loads(server.form("/v1/documents", [("document", DOCUMENTS / "valid/readme.md")])[2])["documentId"]
         for arguments, text in [
             ({}, "either markdown or documentId"),
             ({"markdown": "# x", "documentId": document}, "either markdown or documentId"),
             ({"documentId": "unknown"}, "unknown or expired"),
             ({"documentId": "../" + document}, "unknown or expired"),
-            ({"markdown": "# x", "theme": str(ROOT / "shared/themes/modern.json")}, "unknown theme"),
+            ({"markdown": "# x", "theme": str(ROOT / "assets/themes/modern.json")}, "unknown theme"),
             ({"markdown": "# x", "backend": "latex"}, "LaTeX is not enabled"),
             ({"markdown": "<b>x</b>"}, "exit code 3"),
         ]:
             expect_tool_error(server.tool("render_document", **arguments), text)
         expect(server.request("GET", f"/v1/results/{document}")[0] == 404, "an upload can be downloaded")
-        expect_error(server.form("/v1/documents", [("document", CORPUS / "valid/readme.md"), ("theme", "modern")]), 400, 2)
+        expect_error(server.form("/v1/documents", [("document", DOCUMENTS / "valid/readme.md"), ("theme", "modern")]), 400, 2)
         expect_error(server.form("/v1/documents", [("document", ("x.exe", b"x"))]), 422, 3)
 
 
@@ -490,7 +490,7 @@ def hosted_mcp_uses_the_public_address(program):
 @test
 def hosted_mcp_deletes_files(program):
     with program.serve("--keep-seconds", "2") as server:
-        document = json.loads(server.form("/v1/documents", [("document", CORPUS / "valid/readme.md")])[2])["documentId"]
+        document = json.loads(server.form("/v1/documents", [("document", DOCUMENTS / "valid/readme.md")])[2])["documentId"]
         path = urlsplit(server.tool("render_document", documentId=document)["structuredContent"]["url"]).path
         expect(server.request("GET", path)[0] == 200, "the PDF is not there")
         time.sleep(5)
@@ -515,19 +515,19 @@ def cleanup_leaves_other_files_alone(program):
     (documents / "b.pdf").write_text("foreign")
 
     with program.serve("--keep-seconds", "1") as server:
-        expect(server.render(CORPUS / "valid/readme.md")[0] == 200, "rendering fails")
-        expect(server.render(CORPUS / "invalid/raw-html.md")[0] == 422, "an invalid document is accepted")
+        expect(server.render(DOCUMENTS / "valid/readme.md")[0] == 200, "rendering fails")
+        expect(server.render(DOCUMENTS / "invalid/raw-html.md")[0] == 422, "an invalid document is accepted")
         server.tool("render_document", markdown="# x")
         time.sleep(2.5)
     with LocalMCP(program, documents) as client:
         client.tool("render_document", path="a.md")
         client.tool("render_document", markdown="<b>x</b>", output="c.pdf")
-    program.render(CORPUS / "valid/readme.md")
+    program.render(DOCUMENTS / "valid/readme.md")
 
     for file in [*(folder / "result.pdf" for folder in program.foreign), program.temporary / "other.pdf", documents / "b.pdf"]:
         expect(file.read_text() == "foreign", f"{file} was changed")
     expect(sorted(file.name for file in documents.iterdir()) == ["a.md", "a.pdf", "b.pdf"], "the folder of the documents is not as expected")
-    expect((ROOT / "shared/fonts/Inter-Regular.otf").is_file(), "the clean-up followed the link to the fonts")
+    expect((ROOT / "assets/fonts/Inter-Regular.otf").is_file(), "the clean-up followed the link to the fonts")
 
 
 @test
@@ -550,9 +550,9 @@ def hosted_mcp_limits_the_storage(program):
 @test
 def local_mcp_renders_files_and_text(program):
     folder = program.folder / "documents"
-    shutil.copytree(CORPUS / "valid", folder)
-    shutil.copy(CORPUS / "themes/valid-a5.json", folder / "theme.json")
-    with LocalMCP(program, folder) as client:
+    shutil.copytree(DOCUMENTS / "valid", folder)
+    shutil.copy(DOCUMENTS / "themes/valid-a5.json", folder / "theme.json")
+    with LocalMCP(program, folder, "--allow-latex") as client:
         expect(client.info["serverInfo"]["name"] == "druckreif", f"server is {client.info}")
         expect({tool["name"] for tool in client.call("tools/list", {})["tools"]} == {"list_themes", "render_document"}, "wrong tools")
         expect(len(client.tool("list_themes")["structuredContent"]["themes"]) == 5, "themes are missing")
@@ -589,7 +589,7 @@ def local_mcp_stays_in_its_folder(program):
     outside.mkdir()
     folder.mkdir()
     (outside / "secret.md").write_text("# Secret")
-    shutil.copy(CORPUS / "themes/valid-a5.json", outside / "theme.json")
+    shutil.copy(DOCUMENTS / "themes/valid-a5.json", outside / "theme.json")
     (folder / "a.md").write_text("# Text")
     (folder / "link.md").symlink_to(outside / "secret.md")
     (folder / "folder-link").symlink_to(outside)
@@ -607,6 +607,7 @@ def local_mcp_stays_in_its_folder(program):
             ({"path": "a.md", "theme": "../outside/theme.json"}, "not found in"),
             ({"path": "a.md", "output": "a.md", "replace": True}, "must end with .pdf"),
             ({"markdown": "# x"}, "needs output"),
+            ({"path": "a.md", "backend": "latex"}, "LaTeX is not enabled"),
             ({}, "either path or markdown"),
             ({"path": "a.md", "markdown": "# x"}, "either path or markdown"),
             ({"markdown": "![x](a.png)", "output": "x.pdf"}, "exit code 3"),

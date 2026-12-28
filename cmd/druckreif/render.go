@@ -16,16 +16,16 @@ const (
 	fallbackLanguage = "en"
 )
 
-func render(ctx context.Context, shared string, o options) error {
-	return renderWith(ctx, shared, o, false)
+func render(ctx context.Context, assets string, o options) error {
+	return renderWith(ctx, assets, o, false)
 }
 
-func renderWith(ctx context.Context, shared string, o options, allowDownloads bool) error {
-	theme, err := loadTheme(shared, o.theme)
+func renderWith(ctx context.Context, assets string, o options, allowDownloads bool) error {
+	theme, err := loadTheme(assets, o.theme)
 	if err != nil {
 		return err
 	}
-	variables, err := themeVariables(shared, theme)
+	variables, err := themeVariables(assets, theme)
 	if err != nil {
 		return err
 	}
@@ -49,11 +49,11 @@ func renderWith(ctx context.Context, shared string, o options, allowDownloads bo
 	if err := confirmOverwrite(ctx, input, o); err != nil {
 		return err
 	}
-	doc, err := parse(ctx, shared, source.markdown, jobDir)
+	doc, err := parse(ctx, assets, source.markdown, jobDir)
 	if err != nil {
 		return err
 	}
-	if err := applyMetadata(ctx, input, doc, shared, o); err != nil {
+	if err := applyMetadata(ctx, input, doc, assets, o); err != nil {
 		return err
 	}
 	if err := doc.importImages(source.root, jobDir); err != nil {
@@ -62,25 +62,25 @@ func renderWith(ctx context.Context, shared string, o options, allowDownloads bo
 	if variables["attachments"], err = importAttachments(source.attachments, jobDir); err != nil {
 		return failf(exitInput, "cannot copy attachments: %w", err)
 	}
-	if err := checkFonts(shared); err != nil {
+	if err := checkFonts(assets); err != nil {
 		return err
 	}
-	if err := os.Symlink(filepath.Join(shared, "fonts"), filepath.Join(jobDir, "fonts")); err != nil {
+	if err := os.Symlink(filepath.Join(assets, "fonts"), filepath.Join(jobDir, "fonts")); err != nil {
 		return failf(exitRender, "cannot link the fonts: %w", err)
 	}
-	pdf, err := typeset(ctx, shared, jobDir, doc, variables, o, allowDownloads)
+	pdf, err := typeset(ctx, assets, jobDir, doc, variables, o, allowDownloads)
 	if err != nil {
 		return err
 	}
 	return publish(pdf, o.output)
 }
 
-func parse(ctx context.Context, shared, markdown, jobDir string) (document, error) {
+func parse(ctx context.Context, assets, markdown, jobDir string) (document, error) {
 	if err := copyFile(markdown, filepath.Join(jobDir, "input.md")); err != nil {
 		return document{}, failf(exitInput, "cannot read the document: %w", err)
 	}
 	output, err := runTool(ctx, jobDir, "pandoc", "--sandbox", "--from", reader, "--to", "json",
-		"--lua-filter", filepath.Join(shared, "filters", "validate.lua"), "--output", "parsed.json", "input.md")
+		"--lua-filter", filepath.Join(assets, "filters", "validate.lua"), "--output", "parsed.json", "input.md")
 	if err != nil {
 		if _, message, found := strings.Cut(output, "druckreif-reject: "); found {
 			return document{}, failf(exitInput, "%s", strings.TrimSpace(message))
@@ -97,7 +97,7 @@ func parse(ctx context.Context, shared, markdown, jobDir string) (document, erro
 	return doc, nil
 }
 
-func applyMetadata(ctx context.Context, input *bufio.Reader, doc document, shared string, o options) error {
+func applyMetadata(ctx context.Context, input *bufio.Reader, doc document, assets string, o options) error {
 	for key, value := range map[string]string{"title": o.title, "author": o.author, "date": o.date, "lang": o.lang} {
 		if value != "" {
 			doc.setMeta(key, value)
@@ -109,7 +109,7 @@ func applyMetadata(ctx context.Context, input *bufio.Reader, doc document, share
 		}
 	}
 	if !doc.hasMeta("lang") {
-		language, err := doc.estimateLanguage(shared)
+		language, err := doc.estimateLanguage(assets)
 		if err != nil {
 			return err
 		}
@@ -158,12 +158,12 @@ func importAttachments(files []string, jobDir string) ([]map[string]any, error) 
 	return attachments, nil
 }
 
-func typeset(ctx context.Context, shared, jobDir string, doc document, variables map[string]any, o options, allowDownloads bool) (string, error) {
+func typeset(ctx context.Context, assets, jobDir string, doc document, variables map[string]any, o options, allowDownloads bool) (string, error) {
 	format, extension, highlighting := "typst", "typ", "idiomatic"
 	if o.backend == "latex" {
-		format, extension, highlighting = "latex", "tex", filepath.Join(shared, "highlighting", "druckreif.theme")
+		format, extension, highlighting = "latex", "tex", filepath.Join(assets, "highlighting", "druckreif.theme")
 	}
-	if err := copyFile(filepath.Join(shared, "highlighting", "druckreif.tmTheme"), filepath.Join(jobDir, "druckreif.tmTheme")); err != nil {
+	if err := copyFile(filepath.Join(assets, "highlighting", "druckreif.tmTheme"), filepath.Join(jobDir, "druckreif.tmTheme")); err != nil {
 		return "", failf(exitDependency, "cannot read the highlighting theme: %w", err)
 	}
 	defaults, err := json.Marshal(map[string]any{"variables": variables})
@@ -178,8 +178,8 @@ func typeset(ctx context.Context, shared, jobDir string, doc document, variables
 	}
 	main := "main." + extension
 	output, err := runTool(ctx, jobDir, "pandoc", "--from", "json", "--to", format, "--defaults", "defaults.yaml",
-		"--lua-filter", filepath.Join(shared, "filters", "render.lua"), "--syntax-highlighting", highlighting,
-		"--template", filepath.Join(shared, "templates", "druckreif."+extension), "--output", main, "document.json")
+		"--lua-filter", filepath.Join(assets, "filters", "render.lua"), "--syntax-highlighting", highlighting,
+		"--template", filepath.Join(assets, "templates", "druckreif."+extension), "--output", main, "document.json")
 	if err != nil {
 		return "", toolFailure("pandoc", output, err)
 	}

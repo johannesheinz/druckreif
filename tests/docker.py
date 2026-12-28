@@ -1,4 +1,4 @@
-"""Tests the images, which have to be built before: python3 docker/test.py [IMAGE...]"""
+"""Tests the Docker image, which has to be built before: python3 tests/docker.py [IMAGE]"""
 import json
 import os
 import shutil
@@ -12,14 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 WRAPPER = ROOT / "docker" / "druckreif"
 # The container only sees files below the current folder.
-OUTPUT = ROOT / "docker" / "test-output"
-IMAGES = {
-    "druckreif-golang": ["typst", "latex"],
-    "druckreif-rust": ["typst", "latex"],
-    "druckreif-golang-typst": ["typst"],
-    "druckreif-rust-typst": ["typst"],
-}
-WITH_SERVERS = ["druckreif-golang", "druckreif-golang-typst"]
+OUTPUT = ROOT / "build" / "docker-test"
 
 
 def run(image, *args, **variables):
@@ -27,7 +20,7 @@ def run(image, *args, **variables):
                           stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace")
 
 
-def check(image, backends, folder):
+def check_command_line(image, folder):
     document, pdf = folder / "document.md", folder / "document.pdf"
     document.write_text("# Test\n\nText.\n", encoding="utf-8")
 
@@ -38,11 +31,9 @@ def check(image, backends, folder):
         yield f"writing into the image ends with exit code {code} instead of 2"
     if (code := run(image, document, "--force", DRUCKREIF_MEMORY="16m").returncode) != 7:
         yield f"too little memory ends with exit code {code} instead of 7"
-    if "latex" not in backends:
-        result = run(image, document, "--force", "--backend", "latex")
-        if result.returncode != 5 or "tectonic is not installed" not in result.stderr:
-            yield f"LaTeX ends with exit code {result.returncode}: {result.stderr}"
-
+    result = run(image, document, "--force", "--backend", "latex")
+    if result.returncode != 5 or "tectonic is not installed" not in result.stderr:
+        yield f"LaTeX ends with exit code {result.returncode}: {result.stderr}"
 
 
 def check_local_mcp(image, folder):
@@ -87,7 +78,7 @@ def check_server(image):
                 yield f"the server does not start: {logs}"
                 return
             time.sleep(0.2)
-        document = (ROOT / "corpus" / "valid" / "handbook.zip").read_bytes()
+        document = (ROOT / "tests" / "documents" / "valid" / "handbook.zip").read_bytes()
         form = b'--x\r\nContent-Disposition: form-data; name="document"; filename="handbook.zip"\r\n\r\n' + document + b"\r\n--x--\r\n"
         kind = {"Content-Type": "multipart/form-data; boundary=x"}
         if (status := request("/v1/render", form, **kind)[0]) != 401:
@@ -100,21 +91,14 @@ def check_server(image):
 
 
 def main():
-    images = sys.argv[1:] or list(IMAGES)
-    failed = False
-    for image in images:
-        folder = OUTPUT / image
-        shutil.rmtree(folder, ignore_errors=True)
-        folder.mkdir(parents=True)
-        problems = list(check(image, IMAGES[image], folder))
-        if image in WITH_SERVERS:
-            problems += [*check_local_mcp(image, folder), *check_server(image)]
-        print(image, *(problems or ["container checks passed"]), sep="\n  ", flush=True)
-        failed |= bool(problems)
-        for backend in IMAGES[image]:
-            command = [sys.executable, "conformance/run.py", WRAPPER, "--backend", backend, "--keep", folder]
-            failed |= subprocess.run(command, cwd=ROOT, env=os.environ | {"DRUCKREIF_IMAGE": image}).returncode != 0
-    sys.exit(1 if failed else 0)
+    image = sys.argv[1] if len(sys.argv) > 1 else "druckreif"
+    shutil.rmtree(OUTPUT, ignore_errors=True)
+    OUTPUT.mkdir(parents=True)
+    problems = [*check_command_line(image, OUTPUT), *check_local_mcp(image, OUTPUT), *check_server(image)]
+    print(*(problems or ["container checks passed"]), sep="\n", flush=True)
+    command = [sys.executable, "tests/cli.py", WRAPPER, "--backend", "typst", "--keep", OUTPUT]
+    documents = subprocess.run(command, cwd=ROOT, env=os.environ | {"DRUCKREIF_IMAGE": image})
+    sys.exit(1 if problems or documents.returncode else 0)
 
 
 if __name__ == "__main__":

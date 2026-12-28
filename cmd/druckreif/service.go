@@ -17,15 +17,15 @@ var errBusy = errors.New("too many documents are waiting, try again later")
 
 // renderer is what the HTTP API and the MCP servers share.
 type renderer struct {
-	shared     string
+	assets     string
 	allowLatex bool
 	places     chan struct{}
 	slots      chan struct{}
 }
 
-func newRenderer(shared string, parallel int, allowLatex bool) *renderer {
+func newRenderer(assets string, parallel int, allowLatex bool) *renderer {
 	return &renderer{
-		shared: shared, allowLatex: allowLatex,
+		assets: assets, allowLatex: allowLatex,
 		places: make(chan struct{}, parallel+maxWaiting), slots: make(chan struct{}, parallel),
 	}
 }
@@ -45,7 +45,7 @@ func (r *renderer) check(o options) error {
 		return err
 	}
 	if o.backend == "latex" && !r.allowLatex {
-		return failf(exitUsage, "LaTeX is not enabled on this server")
+		return failf(exitUsage, "LaTeX is not enabled, start druckreif with --allow-latex")
 	}
 	return nil
 }
@@ -59,7 +59,7 @@ func (r *renderer) render(ctx context.Context, o options) ([]string, error) {
 	defer func() { <-r.slots }()
 	notices := []string{}
 	o.notices = &notices
-	err := render(ctx, r.shared, o)
+	err := render(ctx, r.assets, o)
 	return notices, err
 }
 
@@ -68,8 +68,8 @@ type themeInfo struct {
 	Description string `json:"description"`
 }
 
-func listThemes(shared string) ([]themeInfo, error) {
-	files, err := filepath.Glob(filepath.Join(shared, "themes", "*.json"))
+func listThemes(assets string) ([]themeInfo, error) {
+	files, err := filepath.Glob(filepath.Join(assets, "themes", "*.json"))
 	if err != nil {
 		return nil, failf(exitDependency, "cannot list the themes: %w", err)
 	}

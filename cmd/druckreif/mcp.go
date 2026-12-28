@@ -52,7 +52,7 @@ func newMCPServer(r *renderer) *mcp.Server {
 		Name: "list_themes", Description: "Lists the built-in themes for PDFs.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true, OpenWorldHint: &closed},
 	}, func(context.Context, *mcp.CallToolRequest, struct{}) (*mcp.CallToolResult, themeList, error) {
-		themes, err := listThemes(r.shared)
+		themes, err := listThemes(r.assets)
 		return nil, themeList{themes}, toolError(err)
 	})
 	return server
@@ -69,27 +69,28 @@ func toolError(err error) error {
 	return errors.New(publicMessage(err))
 }
 
-func parseMCPOptions(args []string) (string, error) {
+func parseMCPOptions(args []string) (folder string, allowLatex bool, err error) {
 	flags := flag.NewFlagSet("druckreif mcp", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-	folder := flags.String("folder", ".", "")
+	flags.StringVar(&folder, "folder", ".", "")
+	flags.BoolVar(&allowLatex, "allow-latex", false, "")
 	if err := flags.Parse(args); err != nil {
-		return "", failf(exitUsage, "%w\n%s", err, usage)
+		return "", false, failf(exitUsage, "%w\n%s", err, usage)
 	}
 	if flags.NArg() > 0 {
-		return "", failf(exitUsage, "mcp takes no input file\n%s", usage)
+		return "", false, failf(exitUsage, "mcp takes no input file\n%s", usage)
 	}
-	absolute, err := filepath.Abs(*folder)
+	absolute, err := filepath.Abs(folder)
 	if err == nil {
 		absolute, err = filepath.EvalSymlinks(absolute)
 	}
 	if err != nil {
-		return "", failf(exitUsage, "cannot open the folder: %w", err)
+		return "", false, failf(exitUsage, "cannot open the folder: %w", err)
 	}
 	if info, err := os.Stat(absolute); err != nil || !info.IsDir() {
-		return "", failf(exitUsage, "not a folder: %s", *folder)
+		return "", false, failf(exitUsage, "not a folder: %s", folder)
 	}
-	return absolute, nil
+	return absolute, allowLatex, nil
 }
 
 type localArguments struct {
@@ -106,12 +107,12 @@ type localResult struct {
 }
 
 // serveLocalMCP speaks MCP on stdin and stdout for a program on the same computer.
-func serveLocalMCP(ctx context.Context, shared string, args []string) error {
-	folder, err := parseMCPOptions(args)
+func serveLocalMCP(ctx context.Context, assets string, args []string) error {
+	folder, allowLatex, err := parseMCPOptions(args)
 	if err != nil {
 		return err
 	}
-	r := newRenderer(shared, 1, true)
+	r := newRenderer(assets, 1, allowLatex)
 	server := newMCPServer(r)
 	closed := false
 	mcp.AddTool(server, &mcp.Tool{

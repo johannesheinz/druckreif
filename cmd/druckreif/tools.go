@@ -20,7 +20,7 @@ const (
 	warmupTimeout = 15 * time.Minute
 )
 
-func findShared() (string, error) {
+func findAssets() (string, error) {
 	start := os.Getenv("DRUCKREIF_HOME")
 	if start == "" {
 		executable, err := os.Executable()
@@ -33,17 +33,17 @@ func findShared() (string, error) {
 	}
 	start, err := filepath.Abs(start)
 	if err != nil {
-		return "", failf(exitDependency, "cannot find the shared folder: %w", err)
+		return "", failf(exitDependency, "cannot find the assets folder: %w", err)
 	}
 	for dir := start; ; dir = filepath.Dir(dir) {
-		if _, err := os.Stat(filepath.Join(dir, "shared", "templates", "druckreif.typ")); err == nil {
-			return filepath.Join(dir, "shared"), nil
+		if _, err := os.Stat(filepath.Join(dir, "assets", "templates", "druckreif.typ")); err == nil {
+			return filepath.Join(dir, "assets"), nil
 		}
 		if dir == filepath.Dir(dir) {
 			break
 		}
 	}
-	return "", failf(exitDependency, "cannot find the shared folder, set DRUCKREIF_HOME to the repository")
+	return "", failf(exitDependency, "cannot find the assets folder, set DRUCKREIF_HOME to the repository")
 }
 
 func runTool(ctx context.Context, dir, name string, args ...string) (string, error) {
@@ -85,8 +85,8 @@ var pinnedVersions = []struct{ tool, version, backend string }{
 	{"pandoc", "3.15", ""}, {"typst", "0.15.1", "typst"}, {"tectonic", "0.17.0", "latex"},
 }
 
-func checkFonts(shared string) error {
-	content, err := os.ReadFile(filepath.Join(shared, "fonts.json"))
+func checkFonts(assets string) error {
+	content, err := os.ReadFile(filepath.Join(assets, "fonts.json"))
 	if err != nil {
 		return failf(exitDependency, "cannot read the font list: %w", err)
 	}
@@ -98,8 +98,8 @@ func checkFonts(shared string) error {
 	}
 	for _, source := range sources {
 		for _, font := range source.Files {
-			if _, err := os.Stat(filepath.Join(shared, "fonts", font.File)); err != nil {
-				return failf(exitDependency, "the font %s is missing, run: python3 scripts/fetch_fonts.py", font.File)
+			if _, err := os.Stat(filepath.Join(assets, "fonts", font.File)); err != nil {
+				return failf(exitDependency, "the font %s is missing, run: python3 tools/fetch_fonts.py", font.File)
 			}
 		}
 	}
@@ -107,9 +107,9 @@ func checkFonts(shared string) error {
 }
 
 // checkTools checks what the backend needs, or everything if the backend is empty.
-func checkTools(ctx context.Context, shared, backend string, report func(string)) error {
+func checkTools(ctx context.Context, assets, backend string, report func(string)) error {
 	var problems []error
-	if err := checkFonts(shared); err != nil {
+	if err := checkFonts(assets); err != nil {
 		problems = append(problems, err)
 	} else {
 		report("ok fonts")
@@ -135,18 +135,18 @@ func checkTools(ctx context.Context, shared, backend string, report func(string)
 	return nil
 }
 
-func doctor(ctx context.Context, shared, backend string) error {
-	if err := checkTools(ctx, shared, backend, func(line string) { fmt.Println(line) }); err != nil {
+func doctor(ctx context.Context, assets, backend string) error {
+	if err := checkTools(ctx, assets, backend, func(line string) { fmt.Println(line) }); err != nil {
 		return err
 	}
 	if backend == "typst" {
 		return nil
 	}
-	return warmTectonic(ctx, shared)
+	return warmTectonic(ctx, assets)
 }
 
 // warmTectonic downloads the LaTeX packages once, so that rendering can run offline.
-func warmTectonic(ctx context.Context, shared string) error {
+func warmTectonic(ctx context.Context, assets string) error {
 	probe, err := os.MkdirTemp("", "druckreif-doctor-")
 	if err != nil {
 		return failf(exitDependency, "cannot create a temporary folder: %w", err)
@@ -156,7 +156,7 @@ func warmTectonic(ctx context.Context, shared string) error {
 	if err := os.WriteFile(markdown, []byte(probeDocument), 0o600); err != nil {
 		return failf(exitDependency, "cannot write the probe: %w", err)
 	}
-	if err := copyFile(filepath.Join(shared, "templates", "warmup.tex"), filepath.Join(probe, "warmup.tex")); err != nil {
+	if err := copyFile(filepath.Join(assets, "templates", "warmup.tex"), filepath.Join(probe, "warmup.tex")); err != nil {
 		return failf(exitDependency, "cannot copy the warm-up file: %w", err)
 	}
 	output, err := runToolWithin(ctx, warmupTimeout, probe, "tectonic", "-X", "compile", "--untrusted", "warmup.tex")
@@ -169,7 +169,7 @@ func warmTectonic(ctx context.Context, shared string) error {
 	}
 	for _, language := range []string{"en", "de", "fr", "es", "it", "pt", "nl", "sv", "da", "nb", "ru", "ja", "zh"} {
 		o := options{input: markdown, output: filepath.Join(probe, language+".pdf"), theme: "academic", backend: "latex", lang: language, toc: true}
-		if err := renderWith(ctx, shared, o, true); err != nil {
+		if err := renderWith(ctx, assets, o, true); err != nil {
 			return failf(exitDependency, "LaTeX probe for %s failed: %w", language, err)
 		}
 	}

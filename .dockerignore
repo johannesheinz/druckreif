@@ -1,17 +1,13 @@
-# Only what the images need. Fonts are downloaded during the build.
+# Only what the image needs. Fonts are downloaded during the build.
 *
 !LICENSE
 !THIRD-PARTY-NOTICES.md
 !licenses/
-!shared/
-shared/fonts/
-!spec/
-!scripts/fetch_fonts.py
+!assets/
+assets/fonts/
+!cmd/
+!go.mod
+!go.sum
+!tools/fetch_fonts.py
 !docker/
-docker/test-output/
-docker/scan-output/
-!implementations/go/
-implementations/go/druckreif
-!implementations/rust/
-implementations/rust/target/
 **/.DS_Store

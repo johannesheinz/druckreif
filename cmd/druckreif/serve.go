@@ -89,7 +89,7 @@ type server struct {
 	token     string
 }
 
-func serve(ctx context.Context, shared string, args []string) error {
+func serve(ctx context.Context, assets string, args []string) error {
 	o, err := parseServeOptions(args)
 	if err != nil {
 		return err
@@ -115,7 +115,7 @@ func serve(ctx context.Context, shared string, args []string) error {
 	if o.allowLatex {
 		backend = ""
 	}
-	if err := checkTools(ctx, shared, backend, func(string) {}); err != nil {
+	if err := checkTools(ctx, assets, backend, func(string) {}); err != nil {
 		return err
 	}
 	folder, err := os.MkdirTemp("", "druckreif-store-")
@@ -125,7 +125,7 @@ func serve(ctx context.Context, shared string, args []string) error {
 	defer os.RemoveAll(folder)
 
 	s := &server{
-		renderer: newRenderer(shared, o.parallel, o.allowLatex), publicURL: o.publicURL, token: token,
+		renderer: newRenderer(assets, o.parallel, o.allowLatex), publicURL: o.publicURL, token: token,
 		store:   newStore(folder, time.Duration(o.keepSeconds)*time.Second),
 		limiter: newClientLimiter(o.rateLimit, o.trustProxy),
 	}
@@ -313,7 +313,7 @@ func answerError(w http.ResponseWriter, err error) {
 }
 
 func (s *server) handleThemes(w http.ResponseWriter, _ *http.Request) {
-	themes, err := listThemes(s.shared)
+	themes, err := listThemes(s.assets)
 	if err != nil {
 		answerError(w, err)
 		return

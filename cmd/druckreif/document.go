@@ -135,8 +135,8 @@ type languageData struct {
 	Stopwords      map[string][]string `json:"stopwords"`
 }
 
-func (d document) estimateLanguage(shared string) (string, error) {
-	data, err := os.ReadFile(filepath.Join(shared, "languages.json"))
+func (d document) estimateLanguage(assets string) (string, error) {
+	data, err := os.ReadFile(filepath.Join(assets, "languages.json"))
 	if err != nil {
 		return "", failf(exitDependency, "cannot read the language data: %w", err)
 	}

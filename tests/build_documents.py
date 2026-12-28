@@ -1,12 +1,12 @@
-"""Builds the images and ZIP packages of the corpus. Run it from anywhere: python3 corpus/build.py"""
+"""Builds the images and ZIP packages of the test documents. Run it from anywhere: python3 tests/build_documents.py"""
 import stat
 import struct
 import zipfile
 import zlib
 from pathlib import Path
 
-CORPUS = Path(__file__).resolve().parent
-VALID, INVALID = CORPUS / "valid", CORPUS / "invalid"
+DOCUMENTS = Path(__file__).resolve().parent / "documents"
+VALID, INVALID = DOCUMENTS / "valid", DOCUMENTS / "invalid"
 
 
 def png(width, height, pixel):

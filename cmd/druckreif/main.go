@@ -46,7 +46,7 @@ func main() {
 }
 
 func run(ctx context.Context, args []string) error {
-	shared, err := findShared()
+	assets, err := findAssets()
 	if err != nil {
 		return err
 	}
@@ -57,16 +57,16 @@ func run(ctx context.Context, args []string) error {
 			if err != nil {
 				return err
 			}
-			return doctor(ctx, shared, backend)
+			return doctor(ctx, assets, backend)
 		case "serve":
-			return serve(ctx, shared, args[1:])
+			return serve(ctx, assets, args[1:])
 		case "mcp":
-			return serveLocalMCP(ctx, shared, args[1:])
+			return serveLocalMCP(ctx, assets, args[1:])
 		}
 	}
 	opts, err := parseOptions(args)
 	if err != nil {
 		return err
 	}
-	return render(ctx, shared, opts)
+	return render(ctx, assets, opts)
 }

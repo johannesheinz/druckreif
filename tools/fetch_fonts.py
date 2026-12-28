@@ -1,4 +1,4 @@
-"""Downloads the fonts listed in shared/fonts.json into shared/fonts: python3 scripts/fetch_fonts.py"""
+"""Downloads the fonts listed in assets/fonts.json into assets/fonts: python3 tools/fetch_fonts.py"""
 import hashlib
 import io
 import json
@@ -7,8 +7,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-SHARED = Path(__file__).resolve().parent.parent / "shared"
-TARGET = SHARED / "fonts"
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
+TARGET = ASSETS / "fonts"
 
 
 def is_current(font):
@@ -26,7 +26,7 @@ def install(font, data):
 
 def main():
     TARGET.mkdir(exist_ok=True)
-    for source in json.loads((SHARED / "fonts.json").read_text(encoding="utf-8")):
+    for source in json.loads((ASSETS / "fonts.json").read_text(encoding="utf-8")):
         missing = [font for font in source["files"] if not is_current(font)]
         if not missing:
             print("ok        ", source["name"])

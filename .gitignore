@@ -16,42 +16,10 @@
 # Rendered next to the input by default
 *.pdf
 
-# Downloaded by scripts/fetch_fonts.py
-/shared/fonts/
+# Everything that the Makefile writes: program, samples, test and scan results
+/build/
 
-# Rendered by samples/build.py
-/samples/compare/
+# Downloaded by tools/fetch_fonts.py
+/assets/fonts/
 
-# Written by docker/test.py
-/docker/test-output/
-/docker/scan-output/
-
-# Go
-/implementations/go/druckreif
-*.test
-coverage.out
-
-# Python
 __pycache__/
-*.py[cod]
-.venv/
-*.egg-info/
-.pytest_cache/
-.ruff_cache/
-/implementations/python/dist/
-/implementations/python/build/
-
-# Rust
-/implementations/rust/target/
-
-# Kotlin
-.gradle/
-.kotlin/
-/implementations/kotlin/**/build/
-
-# Elixir
-/implementations/elixir/_build/
-/implementations/elixir/deps/
-/implementations/elixir/cover/
-/implementations/elixir/druckreif
-erl_crash.dump

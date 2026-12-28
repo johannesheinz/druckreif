@@ -1,10 +1,10 @@
-"""Puts the Typst and LaTeX version of each sample side by side: python3 samples/compare.py"""
+"""Puts the Typst and LaTeX version of each sample side by side. Part of build.py."""
 import re
 import subprocess
 import tempfile
 from pathlib import Path
 
-SAMPLES = Path(__file__).resolve().parent
+SAMPLES = Path(__file__).resolve().parents[2] / "build" / "samples"
 
 
 def page_count(pdf):

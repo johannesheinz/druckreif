@@ -5,7 +5,7 @@
 # Without the latter, all clients share one rate limit, because Docker and the proxy hide their addresses.
 services:
   druckreif:
-    image: ${DRUCKREIF_IMAGE:-druckreif-golang-typst}
+    image: ${DRUCKREIF_IMAGE:-druckreif}
     pull_policy: never
     # The container has to listen on all of its own addresses. The port below is only open on this computer.
     command: ["serve", "--listen", "0.0.0.0:8080", "--public-url", "${DRUCKREIF_PUBLIC_URL:-}",

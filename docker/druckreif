@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs druckreif in a container: docker/druckreif document.md
-# Only files below the current folder are visible. DRUCKREIF_IMAGE selects another image.
+# Only files below the current folder are visible.
 set -eu
 
 if [ "$PWD" = / ]; then
@@ -19,7 +19,7 @@ else
     mount="type=tmpfs,target=/home"
 fi
 
-# --pull=never: these images are only built locally, so a downloaded one would come from someone else.
+# --pull=never: the image is only built locally, so a downloaded one would come from someone else.
 exec docker run --rm --interactive $terminal --pull=never \
     --user "$(id -u):$(id -g)" \
     --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
@@ -27,4 +27,4 @@ exec docker run --rm --interactive $terminal --pull=never \
     --tmpfs /tmp:mode=1777,size=512m \
     --mount "$mount" \
     --mount "type=bind,source=$PWD,target=$PWD" --workdir "$PWD" \
-    "${DRUCKREIF_IMAGE:-druckreif-golang}" "$@"
+    "${DRUCKREIF_IMAGE:-druckreif}" "$@"

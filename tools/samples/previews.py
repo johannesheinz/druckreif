@@ -1,12 +1,12 @@
-"""Draws one preview picture per theme from samples/one-pager-*-typst.pdf: python3 samples/previews.py"""
+"""Draws one preview picture per theme from the one-page sample PDFs. Part of build.py."""
 import json
 import re
 import subprocess
 import tempfile
 from pathlib import Path
 
-SAMPLES = Path(__file__).resolve().parent
-SHARED = SAMPLES.parent / "shared"
+ROOT = Path(__file__).resolve().parents[2]
+SAMPLES, ASSETS = ROOT / "build" / "samples", ROOT / "assets"
 A4_WIDTH_MM, A4_HEIGHT_MM, A4_WIDTH_PT = 210, 297, 595.28
 
 THEMES = {
@@ -44,7 +44,7 @@ def sheet(pdf, page, width):
 
 def picture(theme):
     name, description, background = THEMES[theme]
-    settings = json.loads((SHARED / "themes" / f"{theme}.json").read_text())
+    settings = json.loads((ASSETS / "themes" / f"{theme}.json").read_text())
     fonts, colors = settings["fonts"], settings["colors"]
     pdf = SAMPLES / f"one-pager-{theme}-typst.pdf"
     content_page = 2 if settings["titleBlock"]["separatePage"] else 1
@@ -79,13 +79,13 @@ def picture(theme):
 
 
 def main():
-    target = SAMPLES / "preview"
+    target = ROOT / "docs" / "themes"
     target.mkdir(exist_ok=True)
     for theme in THEMES:
         with tempfile.NamedTemporaryFile("w", suffix=".typ", dir=SAMPLES, encoding="utf-8") as file:
             file.write(picture(theme))
             file.flush()
-            subprocess.run(["typst", "compile", "--ppi", "170", "--root", SAMPLES, "--font-path", SHARED / "fonts",
+            subprocess.run(["typst", "compile", "--ppi", "170", "--root", SAMPLES, "--font-path", ASSETS / "fonts",
                             "--ignore-system-fonts", file.name, target / f"{theme}.png"], check=True)
         print(target / f"{theme}.png")
 

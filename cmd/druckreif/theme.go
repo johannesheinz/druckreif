@@ -12,10 +12,10 @@ import (
 
 var builtInTheme = regexp.MustCompile("^[a-z0-9-]+$")
 
-func loadTheme(shared, name string) (map[string]any, error) {
+func loadTheme(assets, name string) (map[string]any, error) {
 	path := name
 	if builtInTheme.MatchString(name) {
-		path = filepath.Join(shared, "themes", name+".json")
+		path = filepath.Join(assets, "themes", name+".json")
 	}
 	file, err := os.Open(path)
 	if err != nil {
@@ -26,7 +26,7 @@ func loadTheme(shared, name string) (map[string]any, error) {
 	if err != nil {
 		return nil, failf(exitTheme, "theme is not valid JSON: %w", err)
 	}
-	schema, err := jsonschema.NewCompiler().Compile(filepath.Join(shared, "..", "spec", "theme.schema.json"))
+	schema, err := jsonschema.NewCompiler().Compile(filepath.Join(assets, "theme.schema.json"))
 	if err != nil {
 		return nil, failf(exitDependency, "cannot load the theme schema: %w", err)
 	}
@@ -36,10 +36,10 @@ func loadTheme(shared, name string) (map[string]any, error) {
 	return document.(map[string]any), nil
 }
 
-func themeVariables(shared string, theme map[string]any) (map[string]any, error) {
+func themeVariables(assets string, theme map[string]any) (map[string]any, error) {
 	page := theme["page"].(map[string]any)
 	if name, ok := page["size"].(string); ok {
-		data, err := os.ReadFile(filepath.Join(shared, "page-sizes.json"))
+		data, err := os.ReadFile(filepath.Join(assets, "page-sizes.json"))
 		if err != nil {
 			return nil, failf(exitDependency, "cannot read page sizes: %w", err)
 		}
