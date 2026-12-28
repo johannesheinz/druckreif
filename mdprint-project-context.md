@@ -167,6 +167,8 @@ Pandoc reader: `gfm+attributes+implicit_figures+smart`.
 -   Relative links to other files are printed as plain text.
 -   A table of contents is generated on request (`--toc` or `toc: true`).
 -   Citations and bibliographies are not supported.
+-   Messages replace control characters (except newline and tab), because
+    they can quote the document and could rewrite the terminal.
 -   Raw HTML and raw LaTeX are rejected with exit code 3. Disabling
     Pandoc's `raw_html` extension is not enough: Pandoc 3.15 still emits
     raw HTML nodes from the GFM reader, so a filter must reject them.

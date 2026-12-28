@@ -107,7 +107,7 @@ func applyMetadata(ctx context.Context, doc document, shared string, o options) 
 			return err
 		}
 		if language != "" {
-			fmt.Fprintf(os.Stderr, "druckreif: language estimated as %s, use --lang to override\n", language)
+			fmt.Fprintf(stderr, "druckreif: language estimated as %s, use --lang to override\n", language)
 			doc.setMeta("lang", language)
 		}
 	}
@@ -186,7 +186,7 @@ func typeset(ctx context.Context, shared, jobDir string, doc document, variables
 	output, err = runTool(ctx, jobDir, "tectonic", append(args, main)...)
 	for line := range strings.Lines(output) {
 		if strings.Contains(line, "could not represent character") {
-			fmt.Fprintln(os.Stderr, "druckreif:", strings.TrimSpace(line))
+			fmt.Fprintln(stderr, "druckreif:", strings.TrimSpace(line))
 		}
 	}
 	if err != nil && !allowDownloads && missingPackage(output) {

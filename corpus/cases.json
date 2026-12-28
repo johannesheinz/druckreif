@@ -99,5 +99,6 @@
   {"id":"invalid/image-size","input":"invalid/image-size.md","exit":3,"args":[]},
   {"id":"invalid/attachment-case-collision","input":"invalid/attachment-case-collision.zip","exit":3,"args":[]},
   {"id":"invalid/inner-traversal","input":"invalid/inner-traversal.zip","exit":3,"args":[]},
-  {"id":"valid/ignored-attributes","input":"valid/ignored-attributes.md","exit":0,"args":[],"text":["Heading","marked word","Last paragraph"]}
+  {"id":"valid/ignored-attributes","input":"valid/ignored-attributes.md","exit":0,"args":[],"text":["Heading","marked word","Last paragraph"]},
+  {"id":"invalid/terminal-escape","input":"invalid/terminal-escape.md","exit":3,"args":[]}
 ]

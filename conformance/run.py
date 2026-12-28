@@ -71,6 +71,8 @@ def run_case(command, backend, case, out_dir):
     result = subprocess.run([*command, str(CORPUS / case["input"]), "--backend", backend, "--output", str(pdf), *args],
                             capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     problems = []
+    if re.search(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", result.stdout + result.stderr):
+        problems.append(f"output contains control characters: {result.stderr!r}")
     if result.returncode != case["exit"]:
         problems.append(f"exit {result.returncode} instead of {case['exit']}: {result.stderr.strip()[-600:]}")
     elif case["exit"] == 0:

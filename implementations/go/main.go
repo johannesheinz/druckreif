@@ -37,7 +37,7 @@ func main() {
 	if err == nil {
 		return
 	}
-	fmt.Fprintln(os.Stderr, "druckreif:", err)
+	fmt.Fprintln(stderr, "druckreif:", err)
 	var exit *exitError
 	if errors.As(err, &exit) {
 		os.Exit(exit.code)

@@ -104,9 +104,9 @@ func (o *options) loadConfig() error {
 
 func ask(ctx context.Context, reader *bufio.Reader, label, suggestion string) (string, error) {
 	if suggestion == "" {
-		fmt.Fprintf(os.Stderr, "%s (empty to skip): ", label)
+		fmt.Fprintf(stderr, "%s (empty to skip): ", label)
 	} else {
-		fmt.Fprintf(os.Stderr, "%s [%s]: ", label, suggestion)
+		fmt.Fprintf(stderr, "%s [%s]: ", label, suggestion)
 	}
 	type reply struct {
 		line string
