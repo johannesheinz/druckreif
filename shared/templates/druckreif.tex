@@ -79,6 +79,7 @@ $endif$
 \titlespacing*{\subsubsection}{0pt}{1.5em plus .2em}{0.5em}
 \titlespacing*{\paragraph}{0pt}{1.3em plus .2em}{0.4em}
 \titlespacing*{\subparagraph}{0pt}{1.3em plus .2em}{0.4em}
+\newcommand{\druckreifneedlines}[1]{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\baselineskip\newpage\fi}
 $if(theme.headings.level1StartsPage)$
 \newcommand{\sectionbreak}{\clearpage\thispagestyle{plain}}
 $endif$

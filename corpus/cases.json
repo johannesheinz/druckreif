@@ -71,6 +71,8 @@
   {"id":"limit/too-many-files","input":"invalid/too-many-files.zip","exit":7,"args":[]},
   {"id":"theme/invalid-unknown-field","input":"valid/readme.md","exit":4,"args":["--theme","@corpus/themes/invalid-unknown-field.json"]},
   {"id":"theme/invalid-range","input":"valid/readme.md","exit":4,"args":["--theme","@corpus/themes/invalid-range.json"]},
+  {"id":"theme/invalid-line-break","input":"valid/readme.md","exit":4,"args":["--theme","@corpus/themes/invalid-line-break.json"]},
+  {"id":"theme/invalid-nan","input":"valid/readme.md","exit":4,"args":["--theme","@corpus/themes/invalid-nan.json"]},
   {"id":"theme/invalid-font","input":"valid/readme.md","exit":4,"args":["--theme","@corpus/themes/invalid-font.json"]},
   {"id":"theme/invalid-injection","input":"valid/readme.md","exit":4,"args":["--theme","@corpus/themes/invalid-injection.json"]},
   {"id":"theme/invalid-missing-field","input":"valid/readme.md","exit":4,"args":["--theme","@corpus/themes/invalid-missing-field.json"]},
@@ -85,5 +87,10 @@
   {"id":"showcase/technical","input":"valid/one-pager.md","exit":0,"args":["--theme","technical"],"maxPages":1,"notText":["0.1","0.2"]},
   {"id":"showcase/minimal","input":"valid/one-pager.md","exit":0,"args":["--theme","minimal"],"maxPages":1,"notText":["0.1","0.2"]},
   {"id":"showcase/academic","input":"valid/one-pager.md","exit":0,"args":["--theme","academic"],"maxPages":1,"notText":["0.1","0.2"]},
-  {"id":"showcase/classic-book","input":"valid/one-pager.md","exit":0,"args":["--theme","classic-book"],"maxPages":2}
+  {"id":"showcase/classic-book","input":"valid/one-pager.md","exit":0,"args":["--theme","classic-book"],"maxPages":2},
+  {"id":"headings-before-tables/technical","input":"valid/headings-before-tables.md","exit":0,"args":["--theme","technical"],"samePage":["Section ","cell",36]},
+  {"id":"headings-before-tables/modern","input":"valid/headings-before-tables.md","exit":0,"args":["--theme","modern"],"samePage":["Section ","cell",36]},
+  {"id":"headings-before-tables/minimal","input":"valid/headings-before-tables.md","exit":0,"args":["--theme","minimal"],"samePage":["Section ","cell",36]},
+  {"id":"headings-before-tables/academic","input":"valid/headings-before-tables.md","exit":0,"args":["--theme","academic"],"samePage":["Section ","cell",36]},
+  {"id":"headings-before-tables/classic-book","input":"valid/headings-before-tables.md","exit":0,"args":["--theme","classic-book"],"samePage":["Section ","cell",36]}
 ]

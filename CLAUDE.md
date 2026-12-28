@@ -29,6 +29,8 @@ python3 samples/build.py implementations/go/druckreif                # sample PD
 
 ## Rules
 
+- Pre-release with one developer: finished work goes straight to `main`. Parallel language versions may start in their own branch and worktree.
+- Shared files (`shared/`, `spec/`, `corpus/`, `conformance/`) change only on `main`, because every language version depends on them.
 - Never run Homebrew installs. List the packages and the reasons, and the user installs them.
 - Rendering fixes belong in `shared/`, not in one language version.
 - Change both templates (`druckreif.typ` and `druckreif.tex`) together, then look at the rendered pages. Passing tests do not prove a good layout.

@@ -46,6 +46,13 @@ def check_pdf(case, backend, pdf):
             yield f"font {wanted} is not used"
     if "maxPages" in case and int(info["Pages"]) > case["maxPages"]:
         yield f"{info['Pages']} pages instead of at most {case['maxPages']}"
+    if "samePage" in case:
+        pages = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, encoding="utf-8", errors="replace", check=True).stdout.split("\f")
+        first, second, count = case["samePage"]
+        for number in range(1, count + 1):
+            wanted = f"{first}{number:02}", f"{second}{number:02}"
+            if not any(all(text in page for text in wanted) for page in pages):
+                yield f"not on the same page: {' and '.join(wanted)}"
     if case.get("text") or case.get("notText"):
         text = subprocess.run(["pdftotext", pdf, "-"], capture_output=True, encoding="utf-8", errors="replace", check=True).stdout
         for unwanted in case.get("notText", []):

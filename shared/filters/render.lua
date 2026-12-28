@@ -182,6 +182,22 @@ local function Table(t)
   return t
 end
 
+-- LaTeX may break a page between a heading and a table, so headings directly before a table reserve room.
+local function keep_headings_with_tables(blocks)
+  if typst then return nil end
+  local out, index = pandoc.List(), 1
+  while index <= #blocks do
+    local last = index
+    while blocks[last] and blocks[last].t == 'Header' do last = last + 1 end
+    if last > index and blocks[last] and blocks[last].t == 'Table' then
+      out:insert(raw('\\druckreifneedlines{' .. (6 + 3 * (last - index)) .. '}'))
+    end
+    for i = index, math.max(last - 1, index) do out:insert(blocks[i]) end
+    index = math.max(last, index + 1)
+  end
+  return out
+end
+
 local function is_check(item)
   local first = item[1] and item[1].content and item[1].content[1]
   return first and first.t == 'Str' and (first.text == '☐' or first.text == '☒')
@@ -224,5 +240,5 @@ local function Quoted(e)
   return out
 end
 
-return { { Pandoc = mark_cjk }, { Meta = Meta }, { Quoted = Quoted },
+return { { Blocks = keep_headings_with_tables }, { Pandoc = mark_cjk }, { Meta = Meta }, { Quoted = Quoted },
   { Div = Div, Code = Code, CodeBlock = CodeBlock, Table = Table, BulletList = BulletList }, { Str = Str } }
