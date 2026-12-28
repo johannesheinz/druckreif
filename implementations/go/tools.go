@@ -106,13 +106,13 @@ func checkFonts(shared string) error {
 	return nil
 }
 
-// doctor checks what the backend needs, or everything if the backend is empty.
-func doctor(ctx context.Context, shared, backend string) error {
+// checkTools checks what the backend needs, or everything if the backend is empty.
+func checkTools(ctx context.Context, shared, backend string, report func(string)) error {
 	var problems []error
 	if err := checkFonts(shared); err != nil {
 		problems = append(problems, err)
 	} else {
-		fmt.Println("ok fonts")
+		report("ok fonts")
 	}
 	for _, pinned := range pinnedVersions {
 		if backend != "" && pinned.backend != "" && pinned.backend != backend {
@@ -126,11 +126,18 @@ func doctor(ctx context.Context, shared, backend string) error {
 		case len(fields) < 2 || fields[1] != pinned.version:
 			problems = append(problems, fmt.Errorf("%s must be version %s", pinned.tool, pinned.version))
 		default:
-			fmt.Println("ok", pinned.tool, pinned.version)
+			report("ok " + pinned.tool + " " + pinned.version)
 		}
 	}
 	if len(problems) > 0 {
 		return failf(exitDependency, "%w", errors.Join(problems...))
+	}
+	return nil
+}
+
+func doctor(ctx context.Context, shared, backend string) error {
+	if err := checkTools(ctx, shared, backend, func(line string) { fmt.Println(line) }); err != nil {
+		return err
 	}
 	if backend == "typst" {
 		return nil

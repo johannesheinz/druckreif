@@ -50,12 +50,19 @@ func run(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	if len(args) > 0 && args[0] == "doctor" {
-		backend, err := parseDoctorOptions(args[1:])
-		if err != nil {
-			return err
+	if len(args) > 0 {
+		switch args[0] {
+		case "doctor":
+			backend, err := parseDoctorOptions(args[1:])
+			if err != nil {
+				return err
+			}
+			return doctor(ctx, shared, backend)
+		case "serve":
+			return serve(ctx, shared, args[1:])
+		case "mcp":
+			return serveLocalMCP(ctx, shared, args[1:])
 		}
-		return doctor(ctx, shared, backend)
 	}
 	opts, err := parseOptions(args)
 	if err != nil {

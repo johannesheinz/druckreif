@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "minimal",
+  "description": "Restrained Swiss layout with one sans-serif typeface.",
   "page": {
     "size": "a4",
     "twoSided": false,

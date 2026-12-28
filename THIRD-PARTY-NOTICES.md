@@ -33,7 +33,7 @@ The programs are the unmodified official builds, pinned in `docker/tools.json`.
 
 ## Libraries in the Go and Rust programs
 
-The Docker build collects the license texts of all Go modules and Rust crates into `/licenses/go-packages` and `/licenses/rust-packages`. Crates without a license file are listed in `WITHOUT-LICENSE-FILE.txt`, with their `Cargo.toml`, which names the license.
+The Go program uses `github.com/santhosh-tekuri/jsonschema/v6`, `github.com/modelcontextprotocol/go-sdk` and their dependencies. The Docker build collects the license texts of all Go modules and Rust crates into `/licenses/go-packages` and `/licenses/rust-packages`. Crates without a license file are listed in `WITHOUT-LICENSE-FILE.txt`, with their `Cargo.toml`, which names the license.
 
 ## Before publishing an image
 

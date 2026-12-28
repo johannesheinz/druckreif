@@ -1,0 +1,22 @@
+# Starts the HTTP API and the MCP server for this computer:
+#   export DRUCKREIF_TOKEN=$(openssl rand -hex 32)
+#   docker compose --file docker/compose.yaml up
+services:
+  druckreif:
+    image: ${DRUCKREIF_IMAGE:-druckreif-golang-typst}
+    pull_policy: never
+    # The container has to listen on all of its own addresses. The port below is only open on this computer.
+    command: ["serve", "--listen", "0.0.0.0:8080", "--public-url", "${DRUCKREIF_PUBLIC_URL:-}"]
+    environment:
+      DRUCKREIF_TOKEN: ${DRUCKREIF_TOKEN:?set it to a random text with at least 16 characters}
+    ports:
+      - "127.0.0.1:${DRUCKREIF_PORT:-8080}:8080"
+    init: true
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges"]
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 256
+    tmpfs:
+      - /tmp:mode=1777,size=320m

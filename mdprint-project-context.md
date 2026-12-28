@@ -143,6 +143,73 @@ druckreif doctor
 | 6 | Rendering failed |
 | 7 | Time, memory or size limit exceeded, or a tool was killed |
 
+## HTTP API
+
+``` bash
+druckreif serve [--listen HOST:PORT] [--parallel N] [--keep-seconds N] [--public-url URL] [--allow-latex]
+```
+
+Status: the Go version has it. The other languages follow.
+
+| Request | Answer |
+|---|---|
+| `POST /v1/render` | The PDF |
+| `GET /v1/themes` | Names and descriptions of the built-in themes |
+| `POST /v1/documents` | Stores a document for the hosted MCP server, returns `documentId` and `expires` |
+| `GET /v1/results/ID` | A PDF that the hosted MCP server made, no token needed |
+| `GET /health` | `200` if the server runs, no token needed |
+
+-   `/v1/render` takes a form (`multipart/form-data`). `document` is a
+    `.md`, `.markdown`, `.txt` or `.zip` file. Optional: `theme` or
+    `themeFile`, `backend`, `title`, `author`, `lang`, `date`, `toc`
+    (`true` or `false`). Unknown and repeated fields are errors.
+-   `theme` is only a name. File names of the client never become paths.
+-   Messages such as the language estimate are sent as `Druckreif-Notice`
+    headers. The user configuration is not read.
+-   Errors are JSON: `message`, and `exitCode` if the command line has a
+    matching one. Status: usage 400, input and theme 422, limit 413,
+    dependency and rendering 500. Without a match: 401 no valid token,
+    403 foreign host or web page, 408 slow upload, 503 busy or full.
+-   One document is rendered at a time unless `--parallel` allows more. Four
+    more may wait. After that, the answer is 503 with `Retry-After`.
+-   Uploads up to 50 MiB, within two minutes.
+-   Default address: `127.0.0.1:8080`. If other computers can reach the
+    address, `DRUCKREIF_TOKEN` (at least 16 characters) is required.
+    Clients send it as `Authorization: Bearer ...`. There is no HTTPS; a
+    proxy in front must add it.
+-   Without a token, only requests to local host names are answered, so that
+    web pages cannot use the server. Requests from other web pages are
+    always rejected.
+-   LaTeX needs `--allow-latex`, because Tectonic contains an old PNG
+    library with known vulnerabilities.
+-   Files are deleted after the answer. The log has time, method, path,
+    status and duration, never names, options, messages or result IDs.
+
+## MCP
+
+Both servers have two tools: `list_themes` and `render_document`. Errors are
+tool errors with the message and exit code of the command line.
+
+**Local:** `druckreif mcp [--folder DIR]` speaks MCP on stdin and stdout.
+
+-   `render_document` takes `path` or `markdown`, and optionally `output`,
+    `replace` and the options of the command line. It returns the path of
+    the PDF.
+-   All files must be inside the folder (default: the current one), after
+    links are resolved. The output must end with `.pdf`.
+-   An existing PDF is only replaced with `replace`.
+-   LaTeX is allowed, as on the command line.
+
+**Hosted:** `/mcp` of `druckreif serve` (Streamable HTTP without sessions).
+
+-   `render_document` takes `markdown`, or the `documentId` of an upload to
+    `/v1/documents`. It has no access to files on the server.
+-   It returns a link to the PDF with a random ID. Whoever has the link can
+    open it, without the token. The link starts with `--public-url`, or with
+    the address of the request.
+-   Uploads and PDFs are deleted after 15 minutes (`--keep-seconds`). At
+    most 100 MiB are stored.
+
 ## Markdown and document model
 
 -   Define and document a constrained, predictable Markdown dialect

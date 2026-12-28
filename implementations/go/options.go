@@ -21,6 +21,26 @@ type options struct {
 	title, author, lang, date     string
 	toc, interactive, force       bool
 	configAuthor, configLang      string
+	// notices collects messages for a caller that is not a terminal.
+	notices *[]string
+}
+
+func (o options) notice(text string) {
+	if o.notices != nil {
+		*o.notices = append(*o.notices, printable(text))
+		return
+	}
+	fmt.Fprintln(stderr, "druckreif:", text)
+}
+
+func (o options) validate() error {
+	if o.backend != "typst" && o.backend != "latex" {
+		return failf(exitUsage, "backend must be typst or latex")
+	}
+	if o.lang != "" && !languageTag.MatchString(o.lang) {
+		return failf(exitUsage, "lang is not a valid language tag: %q", o.lang)
+	}
+	return nil
 }
 
 var languageTag = regexp.MustCompile("^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
@@ -62,17 +82,16 @@ func parseOptions(args []string) (options, error) {
 	} else if o.output == "" {
 		return o, failf(exitUsage, "--output must not be empty")
 	}
-	if o.backend != "typst" && o.backend != "latex" {
-		return o, failf(exitUsage, "--backend must be typst or latex")
-	}
-	if o.lang != "" && !languageTag.MatchString(o.lang) {
-		return o, failf(exitUsage, "--lang is not a valid language tag: %q", o.lang)
+	if err := o.validate(); err != nil {
+		return o, err
 	}
 	return o, o.loadConfig()
 }
 
 const usage = "usage: druckreif INPUT.md|INPUT.zip [--output FILE.pdf] [--backend typst|latex] [--theme NAME|FILE.json] " +
-	"[--title T] [--author A] [--lang L] [--date D] [--toc] [--interactive] [--force]\n       druckreif doctor [--backend typst|latex]"
+	"[--title T] [--author A] [--lang L] [--date D] [--toc] [--interactive] [--force]\n       druckreif doctor [--backend typst|latex]\n" +
+	"       druckreif serve [--listen HOST:PORT] [--parallel N] [--keep-seconds N] [--public-url URL] [--allow-latex]\n" +
+	"       druckreif mcp [--folder DIR]"
 
 func parseDoctorOptions(args []string) (string, error) {
 	flags := flag.NewFlagSet("druckreif doctor", flag.ContinueOnError)

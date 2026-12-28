@@ -35,12 +35,40 @@ DRUCKREIF_IMAGE=druckreif-rust-typst docker/druckreif document.md
 
 | Image | Backends | Size (arm64) |
 |---|---|--:|
-| `druckreif-golang` (default) | Typst and LaTeX | 360 MB |
+| `druckreif-golang` (default) | Typst and LaTeX | 366 MB |
 | `druckreif-rust` | Typst and LaTeX | 364 MB |
-| `druckreif-golang-typst` | Typst | 284 MB |
+| `druckreif-golang-typst` | Typst | 289 MB |
 | `druckreif-rust-typst` | Typst | 288 MB |
 
 `docker/druckreif` runs the image as your user, without network, with a read-only file system, and with 512 MB of memory (change it with `DRUCKREIF_MEMORY`). The container only sees the current folder and your `druckreif` config folder, so all files must be below the current folder. A plain `docker run --rm -v "$PWD:/work" druckreif-golang document.md` also works, but without these limits, and on Linux user 65532 must be allowed to write to the folder.
+
+## HTTP API and MCP
+
+Only the [Go version](implementations/go) has these so far.
+
+**For AI assistants on your computer (MCP).** The assistant can render files in one folder. For Claude Code:
+
+```bash
+claude mcp add druckreif -- "$PWD/implementations/go/druckreif" mcp --folder "$HOME/Documents"
+```
+
+**For other programs (HTTP).** Listens only on your computer:
+
+```bash
+implementations/go/druckreif serve
+curl -F document=@notes.md -F theme=technical http://127.0.0.1:8080/v1/render --fail-with-body -o notes.pdf
+```
+
+**In Docker**, with an access token and 512 MB of memory:
+
+```bash
+export DRUCKREIF_TOKEN=$(openssl rand -hex 32)
+docker compose --file docker/compose.yaml up --detach
+curl -H "Authorization: Bearer $DRUCKREIF_TOKEN" -F document=@notes.md http://127.0.0.1:8080/v1/render --fail-with-body -o notes.pdf
+claude mcp add --transport http druckreif-server http://127.0.0.1:8080/mcp --header "Authorization: Bearer $DRUCKREIF_TOKEN"
+```
+
+The rules, fields and errors are in the [specification](mdprint-project-context.md#http-api). To offer the server to other computers, put a proxy with HTTPS in front of it.
 
 ## Themes
 
@@ -77,6 +105,7 @@ Requires Python 3, Poppler and qpdf.
 ```bash
 python3 corpus/build.py
 python3 conformance/run.py implementations/go/druckreif
+python3 conformance/servers.py implementations/go/druckreif    # HTTP API and MCP
 python3 docker/test.py    # all four images
 ```
 

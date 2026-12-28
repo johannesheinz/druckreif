@@ -25,6 +25,7 @@ python3 scripts/fetch_fonts.py                                       # once: dow
 implementations/go/druckreif doctor                                  # once: checks tools, downloads LaTeX packages
 python3 conformance/run.py implementations/go/druckreif              # all cases, both backends
 python3 conformance/run.py implementations/go/druckreif --backend typst --filter unicode
+python3 conformance/servers.py implementations/go/druckreif          # HTTP API and MCP, only Go has them so far
 docker buildx bake --file docker/docker-bake.hcl                     # all four Docker images
 python3 docker/test.py                                               # tests the images, needs the build above
 python3 docker/scan.py                                               # SBOM and vulnerability scan of the images

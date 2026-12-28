@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "modern",
+  "description": "Clean sans-serif layout with a wide margin and an accent color, for screen and print.",
   "page": {
     "size": "a4",
     "twoSided": false,

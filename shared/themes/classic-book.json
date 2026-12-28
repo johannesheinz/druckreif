@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "classic-book",
+  "description": "Traditional serif book with a title page and mirrored margins, for long texts.",
   "page": {
     "size": "a4",
     "twoSided": true,

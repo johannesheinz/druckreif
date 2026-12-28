@@ -1,8 +1,12 @@
 """Tests the images, which have to be built before: python3 docker/test.py [IMAGE...]"""
+import json
 import os
 import shutil
 import subprocess
 import sys
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -15,6 +19,7 @@ IMAGES = {
     "druckreif-golang-typst": ["typst"],
     "druckreif-rust-typst": ["typst"],
 }
+WITH_SERVERS = ["druckreif-golang", "druckreif-golang-typst"]
 
 
 def run(image, *args, **variables):
@@ -39,6 +44,61 @@ def check(image, backends, folder):
             yield f"LaTeX ends with exit code {result.returncode}: {result.stderr}"
 
 
+
+def check_local_mcp(image, folder):
+    (folder / "mcp.md").write_text("# Test\n", encoding="utf-8")
+    messages = [
+        {"id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}}},
+        {"method": "notifications/initialized"},
+        {"id": 2, "method": "tools/call", "params": {"name": "render_document", "arguments": {"path": "mcp.md"}}},
+    ]
+    process = subprocess.Popen([WRAPPER, "mcp"], cwd=folder, env=os.environ | {"DRUCKREIF_IMAGE": image}, stdin=subprocess.PIPE,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8")
+    for message in messages:
+        process.stdin.write(json.dumps({"jsonrpc": "2.0"} | message) + "\n")
+    process.stdin.flush()
+    answers = [process.stdout.readline(), process.stdout.readline()]
+    _, errors = process.communicate(timeout=30)
+    if process.returncode != 0 or not (folder / "mcp.pdf").is_file():
+        yield f"MCP on stdin does not render: {answers} {errors}"
+
+
+def check_server(image):
+    token, port = "a-token-for-the-tests-only", "18080"
+    compose = ["docker", "compose", "--project-name", "druckreif-test", "--file", ROOT / "docker" / "compose.yaml"]
+    environment = os.environ | {"DRUCKREIF_IMAGE": image, "DRUCKREIF_TOKEN": token, "DRUCKREIF_PORT": port}
+
+    def request(path, data=None, **headers):
+        call = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data, headers)
+        try:
+            with urllib.request.urlopen(call, timeout=60) as answer:
+                return answer.status, answer.read()
+        except urllib.error.HTTPError as error:
+            return error.code, error.read()
+        except OSError as error:
+            return 0, str(error).encode()
+
+    subprocess.run([*compose, "up", "--detach"], check=True, capture_output=True, env=environment)
+    try:
+        deadline = time.monotonic() + 20
+        while request("/health")[0] != 200:
+            if time.monotonic() > deadline:
+                logs = subprocess.run([*compose, "logs"], capture_output=True, text=True, env=environment).stdout
+                yield f"the server does not start: {logs}"
+                return
+            time.sleep(0.2)
+        document = (ROOT / "corpus" / "valid" / "handbook.zip").read_bytes()
+        form = b'--x\r\nContent-Disposition: form-data; name="document"; filename="handbook.zip"\r\n\r\n' + document + b"\r\n--x--\r\n"
+        kind = {"Content-Type": "multipart/form-data; boundary=x"}
+        if (status := request("/v1/render", form, **kind)[0]) != 401:
+            yield f"without a token, the server answers with status {status}"
+        status, body = request("/v1/render", form, Authorization=f"Bearer {token}", **kind)
+        if status != 200 or not body.startswith(b"%PDF"):
+            yield f"the server does not render: status {status}: {body[:300]}"
+    finally:
+        subprocess.run([*compose, "down", "--volumes"], check=True, capture_output=True, env=environment)
+
+
 def main():
     images = sys.argv[1:] or list(IMAGES)
     failed = False
@@ -47,6 +107,8 @@ def main():
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir(parents=True)
         problems = list(check(image, IMAGES[image], folder))
+        if image in WITH_SERVERS:
+            problems += [*check_local_mcp(image, folder), *check_server(image)]
         print(image, *(problems or ["container checks passed"]), sep="\n  ", flush=True)
         failed |= bool(problems)
         for backend in IMAGES[image]:

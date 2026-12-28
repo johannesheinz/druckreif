@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "technical",
+  "description": "Dense manual with monospaced, numbered headings, grid tables and line numbers in code.",
   "page": {
     "size": "a4",
     "twoSided": false,

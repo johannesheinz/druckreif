@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "academic",
+  "description": "Formal, justified serif text with a centered title and numbered headings.",
   "page": {
     "size": "a4",
     "twoSided": true,

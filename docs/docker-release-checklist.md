@@ -28,9 +28,9 @@ The images are built and tested locally. These items are open before anyone else
 
 | Image | Components | Findings |
 |---|--:|--:|
-| `druckreif-golang` | 1051 | 132 |
+| `druckreif-golang` | 1060 | 132 |
 | `druckreif-rust` | 1126 | 132 |
-| `druckreif-golang-typst` | 611 | 24 |
+| `druckreif-golang-typst` | 620 | 24 |
 | `druckreif-rust-typst` | 686 | 24 |
 
 - **Our own programs:** no findings in the Go and Rust versions, their libraries or the Go standard library.

@@ -68,7 +68,7 @@ func renderWith(ctx context.Context, shared string, o options, allowDownloads bo
 	if err := os.Symlink(filepath.Join(shared, "fonts"), filepath.Join(jobDir, "fonts")); err != nil {
 		return failf(exitRender, "cannot link the fonts: %w", err)
 	}
-	pdf, err := typeset(ctx, shared, jobDir, doc, variables, o.backend, allowDownloads)
+	pdf, err := typeset(ctx, shared, jobDir, doc, variables, o, allowDownloads)
 	if err != nil {
 		return err
 	}
@@ -114,10 +114,10 @@ func applyMetadata(ctx context.Context, input *bufio.Reader, doc document, share
 			return err
 		}
 		if language != "" {
-			fmt.Fprintf(stderr, "druckreif: language estimated as %s, use --lang to override\n", language)
+			o.notice(fmt.Sprintf("language estimated as %s, use --lang to override", language))
 		} else {
 			language = fallbackLanguage
-			fmt.Fprintf(stderr, "druckreif: language not recognized, using %s, use --lang to override\n", language)
+			o.notice(fmt.Sprintf("language not recognized, using %s, use --lang to override", language))
 		}
 		doc.setMeta("lang", language)
 	}
@@ -158,9 +158,9 @@ func importAttachments(files []string, jobDir string) ([]map[string]any, error) 
 	return attachments, nil
 }
 
-func typeset(ctx context.Context, shared, jobDir string, doc document, variables map[string]any, backend string, allowDownloads bool) (string, error) {
+func typeset(ctx context.Context, shared, jobDir string, doc document, variables map[string]any, o options, allowDownloads bool) (string, error) {
 	format, extension, highlighting := "typst", "typ", "idiomatic"
-	if backend == "latex" {
+	if o.backend == "latex" {
 		format, extension, highlighting = "latex", "tex", filepath.Join(shared, "highlighting", "druckreif.theme")
 	}
 	if err := copyFile(filepath.Join(shared, "highlighting", "druckreif.tmTheme"), filepath.Join(jobDir, "druckreif.tmTheme")); err != nil {
@@ -184,7 +184,7 @@ func typeset(ctx context.Context, shared, jobDir string, doc document, variables
 		return "", toolFailure("pandoc", output, err)
 	}
 	pdf := filepath.Join(jobDir, "main.pdf")
-	if backend == "typst" {
+	if o.backend == "typst" {
 		output, err = runTool(ctx, jobDir, "typst", "compile", "--root", ".", "--font-path", "fonts", "--ignore-system-fonts", main, "main.pdf")
 		return pdf, toolFailure("typst", output, err)
 	}
@@ -195,7 +195,7 @@ func typeset(ctx context.Context, shared, jobDir string, doc document, variables
 	output, err = runTool(ctx, jobDir, "tectonic", append(args, main)...)
 	for line := range strings.Lines(output) {
 		if strings.Contains(line, "could not represent character") {
-			fmt.Fprintln(stderr, "druckreif:", strings.TrimSpace(line))
+			o.notice(strings.TrimSpace(line))
 		}
 	}
 	if err != nil && !allowDownloads && missingPackage(output) {
