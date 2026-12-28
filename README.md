@@ -30,7 +30,7 @@ The same [one-page document](corpus/valid/one-pager.md) in every theme. `technic
 
 ### `technical`
 
-![Technical: numbered headings and code lines](samples/preview/technical.png)
+![Technical: dense, with monospaced headings and grid tables](samples/preview/technical.png)
 
 ### `minimal`
 

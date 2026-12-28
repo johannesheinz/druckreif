@@ -123,6 +123,21 @@ $highlighting-macros$
 \renewcommand{\arraystretch}{1.15}
 \AtBeginEnvironment{longtable}{\small\linespread{1.1}\selectfont\ifdefstring{\tablestyle}{striped}{\rowcolors{3}{white}{codebackground}}{}}
 \ifdefstring{\tablestyle}{header}{\renewcommand{\arraystretch}{1.4}\renewcommand{\toprule}{\rowcolor{accentcolor!12}}\renewcommand{\midrule}{\noalign{}}\renewcommand{\bottomrule}{\specialrule{0.4pt}{0pt}{0pt}}}{}
+\ifdefstring{\tablestyle}{grid}{\renewcommand{\arraystretch}{1.4}\arrayrulecolor{muted!70}\renewcommand{\toprule}{\hline}\renewcommand{\midrule}{\noalign{}}\renewcommand{\bottomrule}{\noalign{}}}{}
+\makeatletter
+\ExplSyntaxOn
+\tl_new:N \l_druckreif_columns_tl
+\cs_new_protected:Npn \druckreifgridarray [#1]#2 {
+  \tl_set:Nn \l_druckreif_columns_tl {#2}
+  \regex_replace_all:nnN { @ \cB. \cE. } { } \l_druckreif_columns_tl
+  \regex_replace_all:nnN { ([lcr>]) } { |\1 } \l_druckreif_columns_tl
+  \tl_put_right:Nn \l_druckreif_columns_tl { | }
+  \setlength{\linewidth}{\dimexpr\linewidth-2\tabcolsep-10\arrayrulewidth\relax}
+  \use:x { \exp_not:n { \druckreifLTarray[#1] } { \exp_not:V \l_druckreif_columns_tl } }
+}
+\ExplSyntaxOff
+\ifdefstring{\tablestyle}{grid}{\AtBeginDocument{\let\druckreifLTarray\LT@array\let\druckreifLTcr\LT@tabularcr\let\LT@array\druckreifgridarray\def\LT@tabularcr{\druckreifLTcr\hline}}}{}
+\makeatother
 \captionsetup{font={small,color=muted},labelfont=bf,justification=centering}
 \usepackage{graphicx}
 \makeatletter

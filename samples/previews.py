@@ -10,8 +10,8 @@ SHARED = SAMPLES.parent / "shared"
 A4_WIDTH_MM, A4_HEIGHT_MM, A4_WIDTH_PT = 210, 297, 595.28
 
 THEMES = {
-    "modern": ("Modern", "Clean and airy, with an accent color. For screen and print.", "#E4E7F6"),
-    "technical": ("Technical", "Numbered headings and code lines, striped tables. For manuals and API docs.", "#DFE8F1"),
+    "modern": ("Modern", "Airy, with an accent color. For screen and print.", "#E4E7F6"),
+    "technical": ("Technical", "Dense, with monospaced headings, line numbers and grid tables. For manuals and API docs.", "#DCE9E2"),
     "minimal": ("Minimal", "Swiss restraint: one typeface, black, and a touch of red.", "#ECEBE8"),
     "academic": ("Academic", "Justified serif text, centered title, mirrored margins. For papers and reports.", "#E6E7EB"),
     "classic-book": ("Classic Book", "A title page, warm serifs and wide margins. For long reads.", "#EDE4D3"),
@@ -22,12 +22,11 @@ def millimetres(length):
     return float(length.removesuffix("mm"))
 
 
-def text_left(page):
-    """Left edge of the text as a fraction of the page width. In two-sided themes page 2 is a left-hand page."""
-    margins = page["margins"]
-    if page["twoSided"] and page["contentPage"] == 2:
-        return millimetres(margins["outside"]) / A4_WIDTH_MM
-    return (millimetres(margins["inside"]) + millimetres(page["bindingOffset"])) / A4_WIDTH_MM
+def text_edges(page):
+    """Left and right margin as fractions of the page width. In two-sided themes page 2 is a left-hand page."""
+    inside = (millimetres(page["margins"]["inside"]) + millimetres(page["bindingOffset"])) / A4_WIDTH_MM
+    outside = millimetres(page["margins"]["outside"]) / A4_WIDTH_MM
+    return (outside, inside) if page["twoSided"] and page["contentPage"] == 2 else (inside, outside)
 
 
 def word_top(pdf, page, word):
@@ -54,9 +53,12 @@ def picture(theme):
     else:
         pages = f"#place(dx: 11mm, dy: 11mm, {sheet(pdf, 1, 112)})"
 
-    zoom, crop_width, crop_height = 186, 119, 92
-    left = text_left({**settings["page"], "contentPage": content_page})
-    dx, dy = 6 - left * zoom, 4.5 - word_top(pdf, content_page, "Code") * zoom
+    crop_width, padding = 119, 7
+    left, right = text_edges({**settings["page"], "contentPage": content_page})
+    zoom = (crop_width - 2 * padding) / (1 - left - right)
+    top, bottom = (word_top(pdf, content_page, word) * zoom for word in ("Code", "Formulas"))
+    crop_height = bottom - top + padding - 1
+    content_top = top - 0.5
     used = list(dict.fromkeys([fonts["heading"], fonts["body"], fonts["code"]]))
     return f"""
 #set page(width: 270mm, height: 180mm, margin: 0mm, fill: rgb("{background}"))
@@ -70,8 +72,9 @@ def picture(theme):
   parbreak()
   text(font: "{fonts['code']}", size: 9.5pt, fill: rgb("{colors['accent']}"))[{' · '.join(used)}]
 }}))
-#place(dx: 137mm, dy: {180 - 11 - crop_height}mm, box(width: {crop_width}mm, height: {crop_height}mm, fill: white, radius: 2mm, clip: true,
-  place(dx: {dx}mm, dy: {dy}mm, image("/{pdf.name}", page: {content_page}, width: {zoom}mm, height: {zoom * A4_HEIGHT_MM / A4_WIDTH_MM}mm))))
+#place(dx: 137mm, dy: {180 - 11 - crop_height}mm, box(width: {crop_width}mm, height: {crop_height}mm, fill: white, radius: 2mm,
+  place(dy: {padding - 1.5}mm, box(width: {crop_width}mm, height: {bottom - content_top - 1}mm, clip: true,
+    place(dx: {padding - left * zoom}mm, dy: {-content_top}mm, image("/{pdf.name}", page: {content_page}, width: {zoom}mm, height: {zoom * A4_HEIGHT_MM / A4_WIDTH_MM}mm))))))
 """
 
 
