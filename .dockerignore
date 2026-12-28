@@ -9,6 +9,7 @@ shared/fonts/
 !scripts/fetch_fonts.py
 !docker/
 docker/test-output/
+docker/scan-output/
 !implementations/go/
 implementations/go/druckreif
 !implementations/rust/

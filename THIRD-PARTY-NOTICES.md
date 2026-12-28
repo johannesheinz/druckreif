@@ -37,6 +37,8 @@ The Docker build collects the license texts of all Go modules and Rust crates in
 
 ## Before publishing an image
 
+All open items are in the [release checklist](docs/docker-release-checklist.md). For licenses:
+
 - **Pandoc:** provide the complete source of the exact version together with the image, including the Haskell libraries that are linked into it. A link to the upstream repository is not enough.
 - **Tectonic:** collect the notices of the libraries that are linked into its official build. The image only has Tectonic's own license.
 - **LaTeX packages:** check the license of every package in the image. It only has the text of the LPPL.

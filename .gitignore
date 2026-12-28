@@ -23,6 +23,7 @@
 
 # Written by docker/test.py
 /docker/test-output/
+/docker/scan-output/
 
 # Go
 /implementations/go/druckreif

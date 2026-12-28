@@ -23,8 +23,8 @@ fi
 exec docker run --rm --interactive $terminal --pull=never \
     --user "$(id -u):$(id -g)" \
     --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
-    --memory "${DRUCKREIF_MEMORY:-1g}" --memory-swap "${DRUCKREIF_MEMORY:-1g}" --pids-limit 256 \
-    --tmpfs /tmp:mode=1777,size=768m \
+    --memory "${DRUCKREIF_MEMORY:-512m}" --memory-swap "${DRUCKREIF_MEMORY:-512m}" --pids-limit 256 \
+    --tmpfs /tmp:mode=1777,size=512m \
     --mount "$mount" \
     --mount "type=bind,source=$PWD,target=$PWD" --workdir "$PWD" \
     "${DRUCKREIF_IMAGE:-druckreif-golang}" "$@"

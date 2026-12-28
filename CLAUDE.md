@@ -27,6 +27,7 @@ python3 conformance/run.py implementations/go/druckreif              # all cases
 python3 conformance/run.py implementations/go/druckreif --backend typst --filter unicode
 docker buildx bake --file docker/docker-bake.hcl                     # all four Docker images
 python3 docker/test.py                                               # tests the images, needs the build above
+python3 docker/scan.py                                               # SBOM and vulnerability scan of the images
 python3 samples/build.py implementations/go/druckreif                # sample PDFs, comparisons, theme pictures
 ```
 

@@ -40,7 +40,7 @@ DRUCKREIF_IMAGE=druckreif-rust-typst docker/druckreif document.md
 | `druckreif-golang-typst` | Typst | 284 MB |
 | `druckreif-rust-typst` | Typst | 288 MB |
 
-`docker/druckreif` runs the image as your user, without network, with a read-only file system, and with 1 GB of memory (change it with `DRUCKREIF_MEMORY`). The container only sees the current folder and your `druckreif` config folder, so all files must be below the current folder. A plain `docker run --rm -v "$PWD:/work" druckreif-golang document.md` also works, but without these limits, and on Linux user 65532 must be allowed to write to the folder.
+`docker/druckreif` runs the image as your user, without network, with a read-only file system, and with 512 MB of memory (change it with `DRUCKREIF_MEMORY`). The container only sees the current folder and your `druckreif` config folder, so all files must be below the current folder. A plain `docker run --rm -v "$PWD:/work" druckreif-golang document.md` also works, but without these limits, and on Linux user 65532 must be allowed to write to the folder.
 
 ## Themes
 
@@ -85,6 +85,7 @@ python3 docker/test.py    # all four images
 - [Project context and specification](mdprint-project-context.md)
 - Sample PDFs: `python3 samples/build.py implementations/go/druckreif` renders them into `samples/`, with Typst and LaTeX side by side in `samples/compare/`
 - [Third-party notices](THIRD-PARTY-NOTICES.md)
+- [Open items before the Docker images become public](docs/docker-release-checklist.md)
 
 ## License
 
