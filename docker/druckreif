@@ -1,0 +1,30 @@
+#!/bin/sh
+# Runs druckreif in a container: docker/druckreif document.md
+# Only files below the current folder are visible. DRUCKREIF_IMAGE selects another image.
+set -eu
+
+if [ "$PWD" = / ]; then
+    echo "druckreif: cannot run in the root folder, because it would give the container access to everything" >&2
+    exit 2
+fi
+if [ -t 0 ] && [ -t 2 ]; then
+    terminal=--tty
+else
+    terminal=
+fi
+config="${XDG_CONFIG_HOME:-$HOME/.config}/druckreif"
+if [ -d "$config" ]; then
+    mount="type=bind,source=$config,target=/home/.config/druckreif,readonly"
+else
+    mount="type=tmpfs,target=/home"
+fi
+
+# --pull=never: these images are only built locally, so a downloaded one would come from someone else.
+exec docker run --rm --interactive $terminal --pull=never \
+    --user "$(id -u):$(id -g)" \
+    --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+    --memory "${DRUCKREIF_MEMORY:-1g}" --memory-swap "${DRUCKREIF_MEMORY:-1g}" --pids-limit 256 \
+    --tmpfs /tmp:mode=1777,size=768m \
+    --mount "$mount" \
+    --mount "type=bind,source=$PWD,target=$PWD" --workdir "$PWD" \
+    "${DRUCKREIF_IMAGE:-druckreif-golang}" "$@"

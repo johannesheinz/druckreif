@@ -1,0 +1,77 @@
+[
+  {
+    "name": "Pandoc 3.15",
+    "archives": {
+      "amd64": {
+        "url": "https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-linux-amd64.tar.gz",
+        "sha256": "b1b952cf00581713d9141f571b1855bc40fc766061ea97e51bba6f48efa0ddac"
+      },
+      "arm64": {
+        "url": "https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-linux-arm64.tar.gz",
+        "sha256": "715e5137b7594c243c4f5462ebae6d62d9d3f5bfa826f4ae833ade5e40a07052"
+      }
+    },
+    "members": {
+      "pandoc": "bin/pandoc"
+    },
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/jgm/pandoc/3.15/COPYING.md",
+        "sha256": "3ebfbf9235b049d384cdba5a66a1a3434bb544391e720b76faa8e1b3ee61a4e5",
+        "target": "licenses/pandoc/COPYING.md"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/jgm/pandoc/3.15/COPYRIGHT",
+        "sha256": "842e33ef01625e93f85bebb8bac83aa570186b7aa77a09971257cc29f8f60740",
+        "target": "licenses/pandoc/COPYRIGHT"
+      }
+    ]
+  },
+  {
+    "name": "Typst 0.15.1",
+    "archives": {
+      "amd64": {
+        "url": "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz",
+        "sha256": "a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c"
+      },
+      "arm64": {
+        "url": "https://github.com/typst/typst/releases/download/v0.15.1/typst-aarch64-unknown-linux-musl.tar.xz",
+        "sha256": "5aa8d74a3d906e60ea12a66ac2f37f8eef1b14cbad7182a745e393a10c23dcee"
+      }
+    },
+    "members": {
+      "typst": "bin/typst",
+      "LICENSE": "licenses/typst/LICENSE",
+      "NOTICE": "licenses/typst/NOTICE"
+    },
+    "files": []
+  },
+  {
+    "name": "Tectonic 0.17.0",
+    "archives": {
+      "amd64": {
+        "url": "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-x86_64-unknown-linux-musl.tar.gz",
+        "sha256": "8533d07f9ccbd7a65824b9e0459041bca34af1eb33daba48f59215593753a3b7"
+      },
+      "arm64": {
+        "url": "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-aarch64-unknown-linux-musl.tar.gz",
+        "sha256": "b10954a95404f3ab2328d2fa59a5ebab8e657f893fab096f98be8db7c0c979b8"
+      }
+    },
+    "members": {
+      "tectonic": "bin/tectonic"
+    },
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/tectonic-typesetting/tectonic/tectonic%400.17.0/LICENSE",
+        "sha256": "814a258f76e420b25cb3c07172eb2b3956f34cefbf0a650413b78e65c425f306",
+        "target": "latex-licenses/tectonic/LICENSE"
+      },
+      {
+        "url": "https://www.latex-project.org/lppl/lppl-1-3c.txt",
+        "sha256": "c1ae6e179a6d28bbd5c483fbacc744acc75e922d598281dc3390aab26126e163",
+        "target": "latex-licenses/latex-packages/lppl-1-3c.txt"
+      }
+    ]
+  }
+]

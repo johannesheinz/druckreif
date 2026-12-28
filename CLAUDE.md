@@ -11,6 +11,7 @@ The specification is `mdprint-project-context.md`. Read it before changing behav
 - `spec/theme.schema.json`: every theme must match it, including the built-in ones.
 - `corpus/`: test inputs. `corpus/build.py` creates the ZIPs; never edit those by hand.
 - `conformance/`: black-box tests that every language version must pass. Cases are in `corpus/cases.json`.
+- `docker/`: four images (Go and Rust, each full and Typst only), the wrapper `docker/druckreif` and `docker/test.py`. Tools are pinned in `docker/tools.json`.
 - `samples/`: generated PDFs and pictures. Never edit them by hand. Only `samples/preview/*.png` is in git.
 - `shared/fonts/`: not in git. `scripts/fetch_fonts.py` downloads the files listed in `shared/fonts.json`.
 
@@ -24,6 +25,8 @@ python3 scripts/fetch_fonts.py                                       # once: dow
 implementations/go/druckreif doctor                                  # once: checks tools, downloads LaTeX packages
 python3 conformance/run.py implementations/go/druckreif              # all cases, both backends
 python3 conformance/run.py implementations/go/druckreif --backend typst --filter unicode
+docker buildx bake --file docker/docker-bake.hcl                     # all four Docker images
+python3 docker/test.py                                               # tests the images, needs the build above
 python3 samples/build.py implementations/go/druckreif                # sample PDFs, comparisons, theme pictures
 ```
 
@@ -42,6 +45,7 @@ python3 samples/build.py implementations/go/druckreif                # sample PD
 
 ## Pitfalls
 
+- Tool versions are pinned in two places: `doctor` in every language version and `docker/tools.json`. Change them together.
 - Defaults: backend `typst`, theme `modern`, output next to the input, language `en` if the estimate fails.
 - Typst is the default backend. LaTeX prints emoji in black and white because XeTeX has no color font support.
 - Tectonic's LaTeX packages are from 2021-22, so newer package options are missing.

@@ -21,6 +21,9 @@
 # Rendered by samples/build.py
 /samples/compare/
 
+# Written by docker/test.py
+/docker/test-output/
+
 # Go
 /implementations/go/druckreif
 *.test

@@ -405,7 +405,7 @@ Treat uploaded documents and archives as untrusted input.
     and fonts.
 4.  Implement the CLI in Go with both backends. Safe ZIP extraction, raw
     content rejection, and time and size limits are part of this first
-    version. Memory limits follow with the Docker image.
+    version. Memory limits come from the Docker container.
 5.  Review the first PDFs and set detailed acceptance criteria.
 6.  Implement Python, Rust, Kotlin and Elixir against the same black-box
     tests.

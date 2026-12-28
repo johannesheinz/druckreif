@@ -18,6 +18,25 @@
 
 The font files are unmodified. Two Source Serif 4 files were renamed: `SourceSerif4-It.otf` to `SourceSerif4-Italic.otf`, and `SourceSerif4-BoldIt.otf` to `SourceSerif4-BoldItalic.otf`.
 
-## Used, but not included
+## Programs
 
-Pandoc, Typst, Tectonic and the LaTeX packages that Tectonic downloads are installed separately. The Go version also uses the module `github.com/santhosh-tekuri/jsonschema/v6` and its dependencies; their notices must be added before binaries are published.
+This repository does not contain them. The Docker images do, with the license texts in `/licenses`.
+
+| Program | License | Source | In the images |
+|---|---|---|---|
+| Pandoc 3.15 | GPL-2.0-or-later | [jgm/pandoc, tag 3.15](https://github.com/jgm/pandoc/tree/3.15) | all |
+| Typst 0.15.1 | Apache-2.0 | [typst/typst, tag v0.15.1](https://github.com/typst/typst/tree/v0.15.1) | all |
+| Tectonic 0.17.0 | MIT | [tectonic-typesetting/tectonic, tag tectonic@0.17.0](https://github.com/tectonic-typesetting/tectonic/tree/tectonic%400.17.0) | `druckreif-golang`, `druckreif-rust` |
+| LaTeX packages from Tectonic's bundle | mostly LPPL-1.3c, others per package | [CTAN](https://ctan.org) | `druckreif-golang`, `druckreif-rust` |
+
+The programs are the unmodified official builds, pinned in `docker/tools.json`.
+
+## Libraries in the Go and Rust programs
+
+The Docker build collects the license texts of all Go modules and Rust crates into `/licenses/go-packages` and `/licenses/rust-packages`. Crates without a license file are listed in `WITHOUT-LICENSE-FILE.txt`, with their `Cargo.toml`, which names the license.
+
+## Before publishing an image
+
+- **Pandoc:** provide the complete source of the exact version together with the image, including the Haskell libraries that are linked into it. A link to the upstream repository is not enough.
+- **Tectonic:** collect the notices of the libraries that are linked into its official build. The image only has Tectonic's own license.
+- **LaTeX packages:** check the license of every package in the image. It only has the text of the LPPL.
