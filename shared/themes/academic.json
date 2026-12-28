@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "name": "academic",
+  "page": {
+    "size": "a4",
+    "twoSided": true,
+    "margins": {
+      "top": "28mm",
+      "bottom": "30mm",
+      "inside": "27mm",
+      "outside": "30mm"
+    },
+    "bindingOffset": "5mm"
+  },
+  "fonts": {
+    "body": "Source Serif 4",
+    "heading": "Source Serif 4",
+    "code": "IBM Plex Mono"
+  },
+  "text": {
+    "sizePt": 10.5,
+    "lineHeight": 1.35,
+    "align": "justify",
+    "paragraphStyle": "indent"
+  },
+  "headings": {
+    "scale": 1.16,
+    "numbered": true,
+    "level1StartsPage": false
+  },
+  "titleBlock": {
+    "align": "center",
+    "separatePage": false,
+    "accentBar": false
+  },
+  "code": {
+    "sizePt": 8.5,
+    "lineNumbers": false,
+    "background": "#F6F6F6"
+  },
+  "tables": {
+    "style": "rules"
+  },
+  "colors": {
+    "text": "#000000",
+    "heading": "#000000",
+    "link": "#1F3A6E",
+    "accent": "#1F3A6E"
+  },
+  "emoji": "monochrome"
+}

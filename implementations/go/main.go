@@ -1,0 +1,60 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"os/signal"
+)
+
+const (
+	exitUsage      = 2
+	exitInput      = 3
+	exitTheme      = 4
+	exitDependency = 5
+	exitRender     = 6
+	exitLimit      = 7
+)
+
+type exitError struct {
+	code int
+	err  error
+}
+
+func (e *exitError) Error() string { return e.err.Error() }
+func (e *exitError) Unwrap() error { return e.err }
+
+func failf(code int, format string, args ...any) error {
+	return &exitError{code: code, err: fmt.Errorf(format, args...)}
+}
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	err := run(ctx, os.Args[1:])
+	stop()
+	if err == nil {
+		return
+	}
+	fmt.Fprintln(os.Stderr, "druckreif:", err)
+	var exit *exitError
+	if errors.As(err, &exit) {
+		os.Exit(exit.code)
+	}
+	os.Exit(exitRender)
+}
+
+func run(ctx context.Context, args []string) error {
+	shared, err := findShared()
+	if err != nil {
+		return err
+	}
+	if len(args) == 1 && args[0] == "doctor" {
+		return doctor(ctx, shared)
+	}
+	opts, err := parseOptions(args)
+	if err != nil {
+		return err
+	}
+	return render(ctx, shared, opts)
+}

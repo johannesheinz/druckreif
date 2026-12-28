@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "name": "custom",
+  "page": {
+    "size": "a5",
+    "twoSided": true,
+    "margins": {
+      "top": "15mm",
+      "bottom": "18mm",
+      "inside": "15mm",
+      "outside": "18mm"
+    },
+    "bindingOffset": "5mm"
+  },
+  "fonts": {
+    "body": "Source Serif 4",
+    "heading": "IBM Plex Sans",
+    "code": "IBM Plex Mono"
+  },
+  "text": {
+    "sizePt": 9,
+    "lineHeight": 1.42,
+    "align": "left",
+    "paragraphStyle": "space"
+  },
+  "headings": {
+    "scale": 1.22,
+    "numbered": true,
+    "level1StartsPage": false
+  },
+  "titleBlock": {
+    "align": "left",
+    "separatePage": false,
+    "accentBar": false
+  },
+  "code": {
+    "sizePt": 8.5,
+    "lineNumbers": true,
+    "background": "#F4F6F8"
+  },
+  "tables": {
+    "style": "grid"
+  },
+  "colors": {
+    "text": "#1B1F24",
+    "heading": "#0B2A4A",
+    "link": "#2A7F62",
+    "accent": "#2A7F62"
+  },
+  "emoji": "sparkly"
+}

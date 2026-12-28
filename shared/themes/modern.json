@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "name": "modern",
+  "page": {
+    "size": "a4",
+    "twoSided": false,
+    "margins": {
+      "top": "24mm",
+      "bottom": "26mm",
+      "inside": "24mm",
+      "outside": "38mm"
+    },
+    "bindingOffset": "0mm"
+  },
+  "fonts": {
+    "body": "Inter",
+    "heading": "Inter Display",
+    "code": "IBM Plex Mono"
+  },
+  "text": {
+    "sizePt": 9.5,
+    "lineHeight": 1.55,
+    "align": "left",
+    "paragraphStyle": "space"
+  },
+  "headings": {
+    "scale": 1.28,
+    "numbered": false,
+    "level1StartsPage": false
+  },
+  "titleBlock": {
+    "align": "left",
+    "separatePage": false,
+    "accentBar": true
+  },
+  "code": {
+    "sizePt": 8.5,
+    "lineNumbers": false,
+    "background": "#F3F5F9"
+  },
+  "tables": {
+    "style": "header"
+  },
+  "colors": {
+    "text": "#1C2330",
+    "heading": "#0E1420",
+    "link": "#3B4CCA",
+    "accent": "#3B4CCA"
+  },
+  "emoji": "color"
+}

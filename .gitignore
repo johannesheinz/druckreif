@@ -1,0 +1,53 @@
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# Local settings and secrets
+.env
+.env.*
+.claude/settings.local.json
+
+# PDFs rendered into the repository root while testing
+/*.pdf
+
+# Downloaded by scripts/fetch_fonts.py
+/shared/fonts/
+
+# Rendered by samples/build.py
+/samples/*.pdf
+/samples/compare/
+
+# Go
+/implementations/go/druckreif
+*.test
+coverage.out
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+/implementations/python/dist/
+/implementations/python/build/
+
+# Rust
+/implementations/rust/target/
+
+# Kotlin
+.gradle/
+.kotlin/
+/implementations/kotlin/**/build/
+
+# Elixir
+/implementations/elixir/_build/
+/implementations/elixir/deps/
+/implementations/elixir/cover/
+/implementations/elixir/druckreif
+erl_crash.dump

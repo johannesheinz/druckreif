@@ -1,0 +1,108 @@
+"""Runs the corpus against one implementation: python3 conformance/run.py COMMAND [--backend typst|latex] [--filter TEXT] [--keep DIR]"""
+import argparse
+import concurrent.futures
+import json
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CORPUS = ROOT / "corpus"
+
+
+def pdf_info(pdf):
+    text = subprocess.run(["pdfinfo", pdf], capture_output=True, encoding="utf-8", errors="replace", check=True).stdout
+    return dict(re.findall(r"^([^:]+):\s*(.*)$", text, re.M))
+
+
+def check_pdf(case, backend, pdf):
+    subprocess.run(["qpdf", "--check", pdf], capture_output=True, check=True)
+    info = pdf_info(pdf)
+    if int(info["Pages"]) < case.get("minPages", 1):
+        yield f"only {info['Pages']} pages"
+    if "title" in case and info.get("Title") != case["title"]:
+        yield f"title is {info.get('Title')!r}"
+    if "pageSize" in case:
+        size = [float(n) * 25.4 / 72 for n in re.findall(r"[\d.]+", info["Page size"])[:2]]
+        if any(abs(a - b) > 0.5 for a, b in zip(size, case["pageSize"])):
+            yield f"page size is {size}"
+    if "attachments" in case:
+        listed = subprocess.run(["qpdf", "--list-attachments", pdf], capture_output=True, encoding="utf-8", errors="replace", check=True).stdout
+        names = sorted(line.split(" -> ")[0] for line in listed.splitlines())
+        if names != case["attachments"]:
+            yield f"attachments are {names}"
+    boxes = subprocess.run(["pdftotext", "-bbox", pdf, "-"], capture_output=True, encoding="utf-8", errors="replace", check=True).stdout
+    for page in re.split(r"<page ", boxes)[1:]:
+        width = float(re.match(r'width="([\d.]+)"', page)[1])
+        if any(float(x) > width - 10 for x in re.findall(r'xMax="([\d.]+)"', page)):
+            yield "text runs off the page"
+            break
+    fonts = subprocess.run(["pdffonts", pdf], capture_output=True, encoding="utf-8", errors="replace", check=True).stdout.splitlines()[2:]
+    for wanted in case.get("fonts", []) + case.get("backendFonts", {}).get(backend, []):
+        if not any(wanted in line for line in fonts):
+            yield f"font {wanted} is not used"
+    if "maxPages" in case and int(info["Pages"]) > case["maxPages"]:
+        yield f"{info['Pages']} pages instead of at most {case['maxPages']}"
+    if case.get("text") or case.get("notText"):
+        text = subprocess.run(["pdftotext", pdf, "-"], capture_output=True, encoding="utf-8", errors="replace", check=True).stdout
+        for unwanted in case.get("notText", []):
+            if unwanted in text:
+                yield f"unexpected text: {unwanted}"
+        for wanted in case.get("text", []):
+            if wanted not in text:
+                yield f"text is missing: {wanted}"
+    if any(not re.search(r"\byes\s+(yes|no)\s+(yes|no)\s+\d+\s+\d+$", line) for line in fonts):
+        yield "a font is not embedded"
+
+
+def run_case(command, backend, case, out_dir):
+    pdf = out_dir / f"{case['id'].replace('/', '-')}-{backend}.pdf"
+    args = [a.replace("@corpus", str(CORPUS)) for a in case["args"]]
+    result = subprocess.run([*command, str(CORPUS / case["input"]), "--backend", backend, "--output", str(pdf), *args],
+                            capture_output=True, encoding="utf-8", errors="replace", timeout=300)
+    problems = []
+    if result.returncode != case["exit"]:
+        problems.append(f"exit {result.returncode} instead of {case['exit']}: {result.stderr.strip()[-600:]}")
+    elif case["exit"] == 0:
+        try:
+            problems += check_pdf(case, backend, pdf)
+        except (subprocess.CalledProcessError, FileNotFoundError) as error:
+            problems.append(f"PDF check failed: {error}")
+        if case.get("stderr", "") not in result.stderr:
+            problems.append(f"stderr is {result.stderr.strip()!r}")
+        if "could not represent" in result.stderr:
+            problems.append(f"missing glyphs: {result.stderr.strip()[-400:]}")
+    else:
+        if pdf.exists():
+            problems.append("a failed run left a PDF behind")
+        if not result.stderr.strip():
+            problems.append("no error message")
+    return f"{backend}: {case['id']}", problems
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command")
+    parser.add_argument("--backend", choices=["typst", "latex"])
+    parser.add_argument("--filter", default="")
+    parser.add_argument("--keep", type=Path)
+    options = parser.parse_args()
+    cases = [c for c in json.loads((CORPUS / "cases.json").read_text()) if options.filter in c["id"]]
+    backends = [options.backend] if options.backend else ["typst", "latex"]
+    with tempfile.TemporaryDirectory() as temporary, concurrent.futures.ThreadPoolExecutor(4) as pool:
+        out_dir = options.keep or Path(temporary)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        jobs = [pool.submit(run_case, shlex.split(options.command), b, c, out_dir) for b in backends for c in cases]
+        results = [job.result() for job in jobs]
+    failures = [(name, problems) for name, problems in results if problems]
+    for name, problems in failures:
+        print("FAIL", name, *problems, sep="\n     ")
+    print(f"{len(results) - len(failures)} of {len(results)} passed")
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

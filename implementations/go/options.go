@@ -1,0 +1,118 @@
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+)
+
+type options struct {
+	input, output, theme, backend string
+	title, author, lang, date     string
+	toc, interactive              bool
+	configAuthor, configLang      string
+}
+
+var languageTag = regexp.MustCompile("^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
+
+func parseOptions(args []string) (options, error) {
+	var o options
+	flags := flag.NewFlagSet("druckreif", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	flags.StringVar(&o.output, "output", "", "")
+	flags.StringVar(&o.theme, "theme", "technical", "")
+	flags.StringVar(&o.backend, "backend", "typst", "")
+	flags.StringVar(&o.title, "title", "", "")
+	flags.StringVar(&o.author, "author", "", "")
+	flags.StringVar(&o.lang, "lang", "", "")
+	flags.StringVar(&o.date, "date", "", "")
+	flags.BoolVar(&o.toc, "toc", false, "")
+	flags.BoolVar(&o.interactive, "interactive", false, "")
+
+	var positional []string
+	for rest := args; ; {
+		if err := flags.Parse(rest); err != nil {
+			return o, failf(exitUsage, "%w\n%s", err, usage)
+		}
+		if flags.NArg() == 0 {
+			break
+		}
+		positional = append(positional, flags.Arg(0))
+		rest = flags.Args()[1:]
+	}
+	if len(positional) != 1 {
+		return o, failf(exitUsage, "expected exactly one input file\n%s", usage)
+	}
+	o.input = positional[0]
+	if o.output == "" {
+		return o, failf(exitUsage, "--output is required")
+	}
+	if o.backend != "typst" && o.backend != "latex" {
+		return o, failf(exitUsage, "--backend must be typst or latex")
+	}
+	if o.lang != "" && !languageTag.MatchString(o.lang) {
+		return o, failf(exitUsage, "--lang is not a valid language tag: %q", o.lang)
+	}
+	return o, o.loadConfig()
+}
+
+const usage = "usage: druckreif INPUT.md|INPUT.zip --output FILE.pdf [--backend typst|latex] [--theme NAME|FILE.json] " +
+	"[--title T] [--author A] [--lang L] [--date D] [--toc] [--interactive]\n       druckreif doctor"
+
+func (o *options) loadConfig() error {
+	dir := os.Getenv("XDG_CONFIG_HOME")
+	if dir == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return failf(exitUsage, "cannot find the home directory: %w", err)
+		}
+		dir = filepath.Join(home, ".config")
+	}
+	path := filepath.Join(dir, "druckreif", "config.json")
+	file, err := os.Open(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return failf(exitUsage, "cannot read the configuration: %w", err)
+	}
+	defer file.Close()
+	var config struct {
+		Author string `json:"author"`
+		Lang   string `json:"lang"`
+	}
+	decoder := json.NewDecoder(file)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&config); err != nil {
+		return failf(exitUsage, "invalid configuration %s: %w", path, err)
+	}
+	if config.Lang != "" && !languageTag.MatchString(config.Lang) {
+		return failf(exitUsage, "invalid language in %s: %q", path, config.Lang)
+	}
+	o.configAuthor, o.configLang = config.Author, config.Lang
+	return nil
+}
+
+func ask(reader *bufio.Reader, label, suggestion string) (string, error) {
+	if suggestion == "" {
+		fmt.Fprintf(os.Stderr, "%s (empty to skip): ", label)
+	} else {
+		fmt.Fprintf(os.Stderr, "%s [%s]: ", label, suggestion)
+	}
+	line, err := reader.ReadString('\n')
+	if err != nil && !errors.Is(err, io.EOF) {
+		return "", err
+	}
+	if answer := strings.TrimSpace(line); answer != "" {
+		return answer, nil
+	}
+	return suggestion, nil
+}
