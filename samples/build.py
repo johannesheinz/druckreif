@@ -40,7 +40,7 @@ def main():
         for theme in themes:
             for backend in ("typst", "latex"):
                 output = SAMPLES / f"{sample}-{theme}-{backend}.pdf"
-                subprocess.run([command, source(sample), "--theme", theme, "--backend", backend, "--output", output], check=True)
+                subprocess.run([command, source(sample), "--theme", theme, "--backend", backend, "--output", output, "--force"], check=True)
     compare.main()
     previews.main()
 

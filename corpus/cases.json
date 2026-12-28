@@ -108,5 +108,17 @@
   {"id":"defaults/output-for-markdown","input":"valid/readme.md","copyAs":"notes.markdown","exit":0,"args":[]},
   {"id":"defaults/output-for-txt","input":"valid/readme.md","copyAs":"notes.txt","exit":0,"args":[]},
   {"id":"defaults/output-for-zip","input":"valid/attachments.zip","copyAs":"notes.zip","exit":0,"args":[]},
-  {"id":"usage/empty-output","input":"valid/readme.md","copyAs":"notes.md","exit":2,"args":["--output",""]}
+  {"id":"usage/empty-output","input":"valid/readme.md","copyAs":"notes.md","exit":2,"args":["--output",""]},
+  {"id":"overwrite/refused-without-interactive","input":"valid/readme.md","exit":2,"args":[],"outputExists":true},
+  {"id":"overwrite/refused-next-to-the-input","input":"valid/readme.md","exit":2,"args":[],"outputExists":true,"copyAs":"notes.md"},
+  {"id":"overwrite/confirmed","input":"valid/readme.md","exit":0,"args":["--interactive"],"outputExists":true,"stdin":"y\nNew title\n\n\n\n","title":"New title","stderr":"already exists, overwrite?"},
+  {"id":"overwrite/confirmed-next-to-the-input","input":"valid/readme.md","exit":0,"args":["--interactive"],"outputExists":true,"copyAs":"notes.md","stdin":"YES\n","stderr":"already exists, overwrite?"},
+  {"id":"overwrite/declined","input":"valid/readme.md","exit":2,"args":["--interactive"],"outputExists":true,"stdin":"n\n"},
+  {"id":"overwrite/empty-answer","input":"valid/readme.md","exit":2,"args":["--interactive"],"outputExists":true,"stdin":"\n"},
+  {"id":"overwrite/no-answer","input":"valid/readme.md","exit":2,"args":["--interactive"],"outputExists":true,"stdin":""},
+  {"id":"overwrite/forced","input":"valid/readme.md","exit":0,"args":["--force"],"outputExists":true},
+  {"id":"overwrite/forced-next-to-the-input","input":"valid/readme.md","exit":0,"args":["--force"],"outputExists":true,"copyAs":"notes.md"},
+  {"id":"overwrite/forced-and-interactive","input":"valid/readme.md","exit":0,"args":["--force","--interactive"],"outputExists":true,"stdin":"New title\n","title":"New title"},
+  {"id":"overwrite/force-without-existing-file","input":"valid/readme.md","exit":0,"args":["--force"]},
+  {"id":"overwrite/force-keeps-the-file-if-the-input-is-invalid","input":"invalid/terminal-escape.md","exit":3,"args":["--force"],"outputExists":true}
 ]

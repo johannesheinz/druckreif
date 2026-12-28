@@ -130,7 +130,7 @@ func warmTectonic(ctx context.Context, shared string) error {
 		return failf(exitDependency, "LaTeX warm-up failed: %s", errorLines(output))
 	}
 	for _, language := range []string{"en", "de", "fr", "es", "it", "pt", "nl", "sv", "da", "nb", "ru", "ja", "zh"} {
-		o := options{input: markdown, output: filepath.Join(probe, "probe.pdf"), theme: "academic", backend: "latex", lang: language, toc: true}
+		o := options{input: markdown, output: filepath.Join(probe, language+".pdf"), theme: "academic", backend: "latex", lang: language, toc: true}
 		if err := renderWith(ctx, shared, o, true); err != nil {
 			return failf(exitDependency, "LaTeX probe for %s failed: %w", language, err)
 		}

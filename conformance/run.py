@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CORPUS = ROOT / "corpus"
+EXISTING = "an existing file"
 
 
 def pdf_info(pdf):
@@ -74,9 +75,12 @@ def run_case(command, backend, case, out_dir):
         folder = Path(tempfile.mkdtemp(dir=out_dir))
         source, output = shutil.copyfile(source, folder / case["copyAs"]), []
         pdf = source.with_suffix(".pdf")
+    pdf.unlink(missing_ok=True)
+    if case.get("outputExists"):
+        pdf.write_text(EXISTING)
     args = [a.replace("@corpus", str(CORPUS)) for a in case["args"]]
     result = subprocess.run([*command, str(source), "--backend", backend, *output, *args],
-                            capture_output=True, encoding="utf-8", errors="replace", timeout=300)
+                            input=case.get("stdin", ""), capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     problems = []
     if re.search(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", result.stdout + result.stderr):
         problems.append(f"output contains control characters: {result.stderr!r}")
@@ -92,7 +96,10 @@ def run_case(command, backend, case, out_dir):
         if "could not represent" in result.stderr:
             problems.append(f"missing glyphs: {result.stderr.strip()[-400:]}")
     else:
-        if pdf.exists():
+        if case.get("outputExists"):
+            if not pdf.exists() or pdf.read_bytes() != EXISTING.encode():
+                problems.append("the existing file was changed")
+        elif pdf.exists():
             problems.append("a failed run left a PDF behind")
         if not result.stderr.strip():
             problems.append("no error message")

@@ -12,13 +12,14 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 )
 
 type options struct {
 	input, output, theme, backend string
 	title, author, lang, date     string
-	toc, interactive              bool
+	toc, interactive, force       bool
 	configAuthor, configLang      string
 }
 
@@ -37,6 +38,7 @@ func parseOptions(args []string) (options, error) {
 	flags.StringVar(&o.date, "date", "", "")
 	flags.BoolVar(&o.toc, "toc", false, "")
 	flags.BoolVar(&o.interactive, "interactive", false, "")
+	flags.BoolVar(&o.force, "force", false, "")
 
 	var positional []string
 	for rest := args; ; {
@@ -70,7 +72,7 @@ func parseOptions(args []string) (options, error) {
 }
 
 const usage = "usage: druckreif INPUT.md|INPUT.zip [--output FILE.pdf] [--backend typst|latex] [--theme NAME|FILE.json] " +
-	"[--title T] [--author A] [--lang L] [--date D] [--toc] [--interactive]\n       druckreif doctor"
+	"[--title T] [--author A] [--lang L] [--date D] [--toc] [--interactive] [--force]\n       druckreif doctor"
 
 func (o *options) loadConfig() error {
 	dir := os.Getenv("XDG_CONFIG_HOME")
@@ -112,6 +114,35 @@ func ask(ctx context.Context, reader *bufio.Reader, label, suggestion string) (s
 	} else {
 		fmt.Fprintf(stderr, "%s [%s]: ", label, suggestion)
 	}
+	answer, err := readAnswer(ctx, reader)
+	if err != nil || answer != "" {
+		return answer, err
+	}
+	return suggestion, nil
+}
+
+func confirmOverwrite(ctx context.Context, reader *bufio.Reader, o options) error {
+	if o.force {
+		return nil
+	}
+	if _, err := os.Lstat(o.output); errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if !o.interactive {
+		return failf(exitUsage, "output already exists, use --force to overwrite it or --interactive to be asked: %s", o.output)
+	}
+	fmt.Fprintf(stderr, "%s already exists, overwrite? [y/N]: ", o.output)
+	answer, err := readAnswer(ctx, reader)
+	if err != nil {
+		return failf(exitUsage, "cannot read the answer: %w", err)
+	}
+	if !slices.Contains([]string{"y", "yes"}, strings.ToLower(answer)) {
+		return failf(exitUsage, "not overwritten: %s", o.output)
+	}
+	return nil
+}
+
+func readAnswer(ctx context.Context, reader *bufio.Reader) (string, error) {
 	type reply struct {
 		line string
 		err  error
@@ -128,9 +159,6 @@ func ask(ctx context.Context, reader *bufio.Reader, label, suggestion string) (s
 		if answer.err != nil && !errors.Is(answer.err, io.EOF) {
 			return "", answer.err
 		}
-		if line := strings.TrimSpace(answer.line); line != "" {
-			return line, nil
-		}
-		return suggestion, nil
+		return strings.TrimSpace(answer.line), nil
 	}
 }

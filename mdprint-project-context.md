@@ -106,8 +106,9 @@ words, at least 15% of them are in the list, and the best language has 20%
 more hits than the second. Otherwise `en` is used. The CLI prints the
 estimate or the fallback on stderr.
 
-The CLI asks for missing values only with `--interactive`. Without that
-flag it never prompts, so scripts, Docker and MCP cannot hang.
+The CLI asks questions only with `--interactive`: for metadata, and before
+it overwrites a file. Without that flag it never prompts, so scripts,
+Docker and MCP cannot hang.
 
 ### CLI contract
 
@@ -122,8 +123,12 @@ druckreif doctor
 -   `--theme` takes a built-in name or a path to a JSON file. If it is
     absent, `modern` is used.
 -   `--output` is optional. Without it, the PDF gets the name of the input
-    with the ending `.pdf`, in the same folder. An existing PDF is
-    replaced. An empty value is an error.
+    with the ending `.pdf`, in the same folder. An empty value is an
+    error.
+-   If the output file already exists, `--force` overwrites it without
+    asking. `--interactive` asks, and only `y` or `yes` overwrites.
+    Without either flag, or with any other answer, the run ends with exit code 2 before rendering
+    and the file stays as it is.
 -   `doctor` checks that the external tools exist in the pinned versions.
 -   Errors go to stderr. A failed run leaves no partial PDF behind.
 

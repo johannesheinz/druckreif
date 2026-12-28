@@ -21,7 +21,7 @@ cd implementations/go && go build -o druckreif .
 ./druckreif document.zip --backend latex --theme ./my-theme.json
 ```
 
-The input is a `.md`, `.markdown`, `.txt` or `.zip` file. An existing PDF with the same name is replaced. Without `--lang`, the language is estimated from the text, and English is used if that fails.
+The input is a `.md`, `.markdown`, `.txt` or `.zip` file. If the PDF already exists, `--force` replaces it and `--interactive` asks first. Without either, nothing is written and the exit code is 2. Without `--lang`, the language is estimated from the text, and English is used if that fails.
 
 ## Themes
 
