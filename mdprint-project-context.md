@@ -192,7 +192,13 @@ Status: the Go version has it. The other languages follow.
     always rejected.
 -   LaTeX needs `--allow-latex`, because Tectonic contains an old PNG
     library with known vulnerabilities.
--   Files are deleted after the answer. The log has time, method, path,
+-   Files are deleted after the answer. Clean-up only removes folders that
+    the running program created itself, never by name or age. Links work
+    until they expire, the server stops or the password was wrong 10 times; a full storage rejects new
+    files and keeps the old ones. A download that has started is finished.
+    If the program is killed (`kill -9`, power loss), its folder stays in
+    the temporary folder of the system.
+-   The log has time, method, path,
     status and duration, never names, options, messages or result IDs.
 
 ## MCP

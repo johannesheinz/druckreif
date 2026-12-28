@@ -50,6 +50,7 @@ class Program:
         self.command, self.folder = command, folder
         self.temporary = folder / "tmp"
         self.temporary.mkdir()
+        self.foreign = set()
         self.environment = {**os.environ, "TMPDIR": str(self.temporary), "XDG_CONFIG_HOME": str(folder / "config")}
         self.environment.pop("DRUCKREIF_TOKEN", None)
 
@@ -67,7 +68,7 @@ class Program:
         """Files that are still there after some time. The answer arrives a moment before the server has cleaned up."""
         deadline = time.monotonic() + 5
         while True:
-            left = sorted(path.name for path in self.temporary.glob("druckreif-*") if not path.name.startswith("druckreif-store-"))
+            left = sorted(path.name for path in self.temporary.glob("druckreif-*") if not path.name.startswith("druckreif-store-") and path not in self.foreign)
             if not left or time.monotonic() > deadline:
                 return left
             time.sleep(0.05)
@@ -92,7 +93,7 @@ class Program:
                 raise
         server.log = log
         expect(process.returncode == 0, f"exit {process.returncode} after SIGTERM: {log[-400:]}")
-        expect(not list(self.temporary.glob("druckreif-*")), "the server left temporary files behind")
+        expect(set(self.temporary.glob("druckreif-*")) == self.foreign, "the server left temporary files behind")
 
 
 class Server:
@@ -497,6 +498,46 @@ def hosted_mcp_deletes_files(program):
         expect(stored == [], f"still on disk: {stored}")
         expect(server.request("GET", path)[0] == 404, "the PDF is still there")
         expect_tool_error(server.tool("render_document", documentId=document), "unknown or expired")
+
+
+@test
+def cleanup_leaves_other_files_alone(program):
+    for name in ("druckreif-123456", "druckreif-request-123456", "druckreif-store-123456"):
+        folder = program.temporary / name
+        folder.mkdir()
+        (folder / "result.pdf").write_text("foreign")
+        os.utime(folder, (0, 0))
+        program.foreign.add(folder)
+    (program.temporary / "other.pdf").write_text("foreign")
+    documents = program.folder / "documents"
+    documents.mkdir()
+    (documents / "a.md").write_text("# Text")
+    (documents / "b.pdf").write_text("foreign")
+
+    with program.serve("--keep-seconds", "1") as server:
+        expect(server.render(CORPUS / "valid/readme.md")[0] == 200, "rendering fails")
+        expect(server.render(CORPUS / "invalid/raw-html.md")[0] == 422, "an invalid document is accepted")
+        server.tool("render_document", markdown="# x")
+        time.sleep(2.5)
+    with LocalMCP(program, documents) as client:
+        client.tool("render_document", path="a.md")
+        client.tool("render_document", markdown="<b>x</b>", output="c.pdf")
+    program.render(CORPUS / "valid/readme.md")
+
+    for file in [*(folder / "result.pdf" for folder in program.foreign), program.temporary / "other.pdf", documents / "b.pdf"]:
+        expect(file.read_text() == "foreign", f"{file} was changed")
+    expect(sorted(file.name for file in documents.iterdir()) == ["a.md", "a.pdf", "b.pdf"], "the folder of the documents is not as expected")
+    expect((ROOT / "shared/fonts/Inter-Regular.otf").is_file(), "the clean-up followed the link to the fonts")
+
+
+@test
+def hosted_mcp_keeps_links_until_they_expire(program):
+    with program.serve() as server:
+        path = urlsplit(server.tool("render_document", markdown="# x")["structuredContent"]["url"]).path
+        for size, wanted in ((40, 201), (40, 201), (40, 503)):
+            expect(server.form("/v1/documents", [("document", ("big.md", b"x" * (size << 20)))])[0] == wanted, "the storage limit does not work")
+        for _ in range(3):
+            expect(server.request("GET", path)[0] == 200, "a full storage or a download removes the PDF")
 
 
 @test
