@@ -50,8 +50,12 @@ func run(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	if len(args) == 1 && args[0] == "doctor" {
-		return doctor(ctx, shared)
+	if len(args) > 0 && args[0] == "doctor" {
+		backend, err := parseDoctorOptions(args[1:])
+		if err != nil {
+			return err
+		}
+		return doctor(ctx, shared, backend)
 	}
 	opts, err := parseOptions(args)
 	if err != nil {

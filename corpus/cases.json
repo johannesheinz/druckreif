@@ -120,5 +120,8 @@
   {"id":"overwrite/forced-next-to-the-input","input":"valid/readme.md","exit":0,"args":["--force"],"outputExists":true,"copyAs":"notes.md"},
   {"id":"overwrite/forced-and-interactive","input":"valid/readme.md","exit":0,"args":["--force","--interactive"],"outputExists":true,"stdin":"New title\n","title":"New title"},
   {"id":"overwrite/force-without-existing-file","input":"valid/readme.md","exit":0,"args":["--force"]},
-  {"id":"overwrite/force-keeps-the-file-if-the-input-is-invalid","input":"invalid/terminal-escape.md","exit":3,"args":["--force"],"outputExists":true}
+  {"id":"overwrite/force-keeps-the-file-if-the-input-is-invalid","input":"invalid/terminal-escape.md","exit":3,"args":["--force"],"outputExists":true},
+  {"id":"doctor/one-backend","doctor":["--backend","@backend"],"exit":0},
+  {"id":"usage/doctor-unknown-backend","doctor":["--backend","word"],"exit":2},
+  {"id":"usage/doctor-with-input","doctor":["notes.md"],"exit":2}
 ]

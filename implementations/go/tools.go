@@ -62,8 +62,8 @@ func runTool(ctx context.Context, dir, name string, args ...string) (string, err
 	return output.String(), err
 }
 
-var pinnedVersions = []struct{ tool, version string }{
-	{"pandoc", "3.15"}, {"typst", "0.15.1"}, {"tectonic", "0.17.0"},
+var pinnedVersions = []struct{ tool, version, backend string }{
+	{"pandoc", "3.15", ""}, {"typst", "0.15.1", "typst"}, {"tectonic", "0.17.0", "latex"},
 }
 
 func checkFonts(shared string) error {
@@ -87,7 +87,8 @@ func checkFonts(shared string) error {
 	return nil
 }
 
-func doctor(ctx context.Context, shared string) error {
+// doctor checks what the backend needs, or everything if the backend is empty.
+func doctor(ctx context.Context, shared, backend string) error {
 	var problems []error
 	if err := checkFonts(shared); err != nil {
 		problems = append(problems, err)
@@ -95,6 +96,9 @@ func doctor(ctx context.Context, shared string) error {
 		fmt.Println("ok fonts")
 	}
 	for _, pinned := range pinnedVersions {
+		if backend != "" && pinned.backend != "" && pinned.backend != backend {
+			continue
+		}
 		output, err := runTool(ctx, "", pinned.tool, "--version")
 		fields := strings.Fields(output)
 		switch {
@@ -108,6 +112,9 @@ func doctor(ctx context.Context, shared string) error {
 	}
 	if len(problems) > 0 {
 		return failf(exitDependency, "%w", errors.Join(problems...))
+	}
+	if backend == "typst" {
+		return nil
 	}
 	return warmTectonic(ctx, shared)
 }

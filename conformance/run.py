@@ -67,7 +67,21 @@ def check_pdf(case, backend, pdf):
         yield "a font is not embedded"
 
 
+def run_doctor(command, backend, case):
+    args = [backend if arg == "@backend" else arg for arg in case["doctor"]]
+    result = subprocess.run([*command, "doctor", *args], stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=600)
+    problems = []
+    if result.returncode != case["exit"]:
+        problems.append(f"exit {result.returncode} instead of {case['exit']}: {result.stderr.strip()[-600:]}")
+    other = {"typst": "tectonic", "latex": "typst"}[backend]
+    if case["exit"] == 0 and ("ok pandoc" not in result.stdout or f"ok {other}" in result.stdout):
+        problems.append(f"stdout is {result.stdout!r}")
+    return f"{backend}: {case['id']}", problems
+
+
 def run_case(command, backend, case, out_dir):
+    if "doctor" in case:
+        return run_doctor(command, backend, case)
     pdf = out_dir / f"{case['id'].replace('/', '-')}-{backend}.pdf"
     source, output = CORPUS / case["input"], ["--output", str(pdf)]
     if "copyAs" in case:

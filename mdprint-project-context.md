@@ -130,6 +130,7 @@ druckreif doctor
     Without either flag, or with any other answer, the run ends with exit code 2 before rendering
     and the file stays as it is.
 -   `doctor` checks that the external tools exist in the pinned versions.
+    With `--backend`, it checks only what that backend needs.
 -   Errors go to stderr. A failed run leaves no partial PDF behind.
 
 | Exit code | Meaning |

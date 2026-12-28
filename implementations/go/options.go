@@ -72,7 +72,23 @@ func parseOptions(args []string) (options, error) {
 }
 
 const usage = "usage: druckreif INPUT.md|INPUT.zip [--output FILE.pdf] [--backend typst|latex] [--theme NAME|FILE.json] " +
-	"[--title T] [--author A] [--lang L] [--date D] [--toc] [--interactive] [--force]\n       druckreif doctor"
+	"[--title T] [--author A] [--lang L] [--date D] [--toc] [--interactive] [--force]\n       druckreif doctor [--backend typst|latex]"
+
+func parseDoctorOptions(args []string) (string, error) {
+	flags := flag.NewFlagSet("druckreif doctor", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	backend := flags.String("backend", "", "")
+	if err := flags.Parse(args); err != nil {
+		return "", failf(exitUsage, "%w\n%s", err, usage)
+	}
+	if flags.NArg() > 0 {
+		return "", failf(exitUsage, "doctor takes no input file\n%s", usage)
+	}
+	if flags.NFlag() > 0 && *backend != "typst" && *backend != "latex" {
+		return "", failf(exitUsage, "--backend must be typst or latex")
+	}
+	return *backend, nil
+}
 
 func (o *options) loadConfig() error {
 	dir := os.Getenv("XDG_CONFIG_HOME")
