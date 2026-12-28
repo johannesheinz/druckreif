@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -18,5 +19,22 @@ func TestTimeoutKillsTheToolAndItsChildren(t *testing.T) {
 	time.Sleep(1500 * time.Millisecond)
 	if _, err := os.Stat(filepath.Join(dir, "survivor")); err == nil {
 		t.Fatal("a child process outlived the timeout")
+	}
+}
+
+func TestKilledToolIsALimitError(t *testing.T) {
+	_, err := runTool(context.Background(), t.TempDir(), "sh", "-c", "kill -KILL $$")
+	var exit *exitError
+	if !errors.As(err, &exit) || exit.code != exitLimit {
+		t.Fatalf("got %v", err)
+	}
+}
+
+func TestErrorLinesKeepAnUnknownFailure(t *testing.T) {
+	if got := errorLines("note: x\nerror: bad\n"); got != "error: bad\n" {
+		t.Fatalf("got %q", got)
+	}
+	if got := errorLines("thread panicked\n"); got != "thread panicked\n" {
+		t.Fatalf("got %q", got)
 	}
 }

@@ -218,6 +218,9 @@ func errorLines(output string) string {
 			kept.WriteString(line)
 		}
 	}
+	if kept.Len() == 0 {
+		return output
+	}
 	return kept.String()
 }
 

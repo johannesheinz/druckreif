@@ -58,8 +58,19 @@ func runTool(ctx context.Context, dir, name string, args ...string) (string, err
 		return "", failf(exitDependency, "%s is not installed", name)
 	case errors.Is(ctx.Err(), context.DeadlineExceeded):
 		return output.String(), failf(exitLimit, "%s took longer than %s", name, toolTimeout)
+	case ctx.Err() == nil && wasKilled(err):
+		return output.String(), failf(exitLimit, "%s was killed, probably because it ran out of memory", name)
 	}
 	return output.String(), err
+}
+
+func wasKilled(err error) bool {
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) {
+		return false
+	}
+	status, ok := exit.Sys().(syscall.WaitStatus)
+	return ok && status.Signaled() && status.Signal() == syscall.SIGKILL
 }
 
 var pinnedVersions = []struct{ tool, version, backend string }{

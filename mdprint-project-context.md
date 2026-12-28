@@ -141,7 +141,7 @@ druckreif doctor
 | 4 | Invalid theme |
 | 5 | External tool missing or wrong version |
 | 6 | Rendering failed |
-| 7 | Time, memory or size limit exceeded |
+| 7 | Time, memory or size limit exceeded, or a tool was killed |
 
 ## Markdown and document model
 
