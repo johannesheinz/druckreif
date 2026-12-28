@@ -29,6 +29,9 @@ const (
 	maxThemeBytes   = 1 << 20
 	maxRequestBytes = maxInputBytes + 2<<20
 	transferTimeout = 2 * time.Minute
+	// requestsPerMinute applies to servers with a token, because others can probably reach them.
+	requestsPerMinute = 60
+	resultName        = "result.pdf"
 )
 
 type serveOptions struct {
@@ -36,6 +39,9 @@ type serveOptions struct {
 	parallel          int
 	keepSeconds       int
 	allowLatex        bool
+	trustProxy        bool
+	rateLimit         int
+	rateLimitGiven    bool
 }
 
 func parseServeOptions(args []string) (serveOptions, error) {
@@ -47,11 +53,17 @@ func parseServeOptions(args []string) (serveOptions, error) {
 	flags.IntVar(&o.parallel, "parallel", 1, "")
 	flags.IntVar(&o.keepSeconds, "keep-seconds", 900, "")
 	flags.BoolVar(&o.allowLatex, "allow-latex", false, "")
+	flags.BoolVar(&o.trustProxy, "trust-proxy", false, "")
+	flags.IntVar(&o.rateLimit, "rate-limit", 0, "")
 	if err := flags.Parse(args); err != nil {
 		return o, failf(exitUsage, "%w\n%s", err, usage)
 	}
 	if flags.NArg() > 0 {
 		return o, failf(exitUsage, "serve takes no input file\n%s", usage)
+	}
+	flags.Visit(func(given *flag.Flag) { o.rateLimitGiven = o.rateLimitGiven || given.Name == "rate-limit" })
+	if o.rateLimit < 0 || o.rateLimit > 100_000 {
+		return o, failf(exitUsage, "--rate-limit must be between 0 (no limit) and 100000 requests per minute")
 	}
 	if o.parallel < 1 || o.parallel > 64 {
 		return o, failf(exitUsage, "--parallel must be between 1 and 64")
@@ -72,6 +84,7 @@ func parseServeOptions(args []string) (serveOptions, error) {
 type server struct {
 	*renderer
 	store     *store
+	limiter   *clientLimiter
 	publicURL string
 	token     string
 }
@@ -86,6 +99,9 @@ func serve(ctx context.Context, shared string, args []string) error {
 	os.Unsetenv("DRUCKREIF_TOKEN")
 	if token != "" && len(token) < minTokenLength {
 		return failf(exitUsage, "DRUCKREIF_TOKEN must have at least %d characters", minTokenLength)
+	}
+	if token != "" && !o.rateLimitGiven {
+		o.rateLimit = requestsPerMinute
 	}
 	listener, err := net.Listen("tcp", o.listen)
 	if err != nil {
@@ -110,7 +126,8 @@ func serve(ctx context.Context, shared string, args []string) error {
 
 	s := &server{
 		renderer: newRenderer(shared, o.parallel, o.allowLatex), publicURL: o.publicURL, token: token,
-		store: newStore(folder, time.Duration(o.keepSeconds)*time.Second),
+		store:   newStore(folder, time.Duration(o.keepSeconds)*time.Second),
+		limiter: newClientLimiter(o.rateLimit, o.trustProxy),
 	}
 	go s.sweepRegularly(ctx)
 	httpServer := &http.Server{
@@ -160,7 +177,7 @@ func (s *server) handler() http.Handler {
 	// The link contains a random ID, so that a person can open it in a browser without the token.
 	public.HandleFunc("GET /v1/results/{id}", s.handleResult)
 	public.Handle("/", s.requireToken(private))
-	return logged(limited(s.requireLocalHost(http.NewCrossOriginProtection().Handler(public))))
+	return logged(s.limiter.handler(limited(s.requireLocalHost(http.NewCrossOriginProtection().Handler(public)))))
 }
 
 func (s *server) requireToken(next http.Handler) http.Handler {
@@ -323,7 +340,7 @@ func (s *server) handleRender(w http.ResponseWriter, r *http.Request) {
 	}
 	var notices []string
 	if err == nil {
-		o.output = filepath.Join(folder, "result.pdf")
+		o.output = filepath.Join(folder, resultName)
 		notices, err = s.render(r.Context(), o)
 	}
 	if err != nil {
@@ -361,7 +378,7 @@ func (s *server) handleUpload(w http.ResponseWriter, r *http.Request) {
 		answerError(w, err)
 		return
 	}
-	id, expires, err := s.store.add(o.input, filepath.Base(o.input))
+	id, expires, err := s.store.add(o.input, filepath.Base(o.input), "")
 	if err != nil {
 		answerError(w, err)
 		return
@@ -370,14 +387,19 @@ func (s *server) handleUpload(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) handleResult(w http.ResponseWriter, r *http.Request) {
-	file, found := s.store.open(r.PathValue("id"))
-	if found {
-		defer file.Close()
-	}
-	if !found || filepath.Base(file.Name()) != "result.pdf" {
-		writeError(w, http.StatusNotFound, 0, "unknown or expired result")
+	// Browsers ask for a user name as well. It does not matter.
+	_, password, hasPassword := r.BasicAuth()
+	file, err := s.store.openResult(r.PathValue("id"), password, hasPassword)
+	switch {
+	case errors.Is(err, errNotStored):
+		writeError(w, http.StatusNotFound, 0, err.Error())
+		return
+	case err != nil:
+		w.Header().Set("WWW-Authenticate", `Basic realm="druckreif, any user name", charset="UTF-8"`)
+		writeError(w, http.StatusUnauthorized, 0, err.Error())
 		return
 	}
+	defer file.Close()
 	sendPDF(w, r, file, "document.pdf")
 }
 

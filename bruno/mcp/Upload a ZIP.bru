@@ -1,0 +1,27 @@
+meta {
+  name: Upload a ZIP
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/v1/documents
+  body: multipartForm
+  auth: inherit
+}
+
+body:multipart-form {
+  document: @file(../corpus/valid/attachments.zip)
+}
+
+vars:post-response {
+  documentId: res.body.documentId
+}
+
+assert {
+  res.status: eq 201
+}
+
+docs {
+  The next request renders the upload.
+}

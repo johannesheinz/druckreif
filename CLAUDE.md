@@ -11,6 +11,7 @@ The specification is `mdprint-project-context.md`. Read it before changing behav
 - `spec/theme.schema.json`: every theme must match it, including the built-in ones.
 - `corpus/`: test inputs. `corpus/build.py` creates the ZIPs; never edit those by hand.
 - `conformance/`: black-box tests that every language version must pass. Cases are in `corpus/cases.json`.
+- `bruno/`: requests for the HTTP API and the hosted MCP server, for the Bruno app. Keep them in line with the API.
 - `docker/`: four images (Go and Rust, each full and Typst only), the wrapper `docker/druckreif` and `docker/test.py`. Tools are pinned in `docker/tools.json`.
 - `samples/`: generated PDFs and pictures. Never edit them by hand. Only `samples/preview/*.png` is in git.
 - `shared/fonts/`: not in git. `scripts/fetch_fonts.py` downloads the files listed in `shared/fonts.json`.

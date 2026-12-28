@@ -1,5 +1,6 @@
 """Tests the HTTP API and the MCP servers of one implementation: python3 conformance/servers.py COMMAND [--filter TEXT]"""
 import argparse
+import base64
 import concurrent.futures
 import contextlib
 import http.client
@@ -338,6 +339,7 @@ def http_refuses_unsafe_starts(program):
         (["--parallel", "0"], {}),
         (["--keep-seconds", "0"], {}),
         (["--public-url", "ftp://x"], {}),
+        (["--rate-limit", "-1"], {}),
         (["file.md"], {}),
     ]:
         result = program.run("serve", *args, **environment)
@@ -414,6 +416,67 @@ def hosted_mcp_rejects_wrong_calls(program):
         expect(server.request("GET", f"/v1/results/{document}")[0] == 404, "an upload can be downloaded")
         expect_error(server.form("/v1/documents", [("document", CORPUS / "valid/readme.md"), ("theme", "modern")]), 400, 2)
         expect_error(server.form("/v1/documents", [("document", ("x.exe", b"x"))]), 422, 3)
+
+
+@test
+def hosted_mcp_protects_links_with_a_password(program):
+    password = "grüße: 123"
+    with program.serve() as server:
+        def link():
+            result = server.tool("render_document", markdown="# x", password=password)["structuredContent"]
+            expect(result["needsPassword"] is True, f"the result is {result}")
+            return urlsplit(result["url"]).path
+
+        def download(path, given):
+            return server.request("GET", path, headers={"Authorization": "Basic " + base64.b64encode(f"anybody:{given}".encode()).decode()})
+
+        path = link()
+        answer = server.request("GET", path)
+        expect_error(answer, 401)
+        expect(answer[1]["WWW-Authenticate"].startswith("Basic "), "a browser would not ask for the password")
+        expect_error(download(path, "wrong-password"), 401)
+        status, _, body = download(path, password)
+        expect(status == 200 and body.startswith(b"%PDF"), f"the right password is rejected: status {status}")
+
+        path = link()
+        statuses = [download(path, f"wrong-{number}")[0] for number in range(10)]
+        expect(statuses == [401] * 10, f"statuses are {statuses}")
+        expect(download(path, password)[0] == 404, "the link still works after 10 wrong passwords")
+        for number in range(12):
+            expect(server.request("GET", path := path if number else link())[0] == 401, "a request without a password counts as a wrong one")
+        expect(download(path, password)[0] == 200, "requests without a password lock the link")
+
+        for wrong in ("short", "x" * 201):
+            expect_tool_error(server.tool("render_document", markdown="# x", password=wrong), "8 to 200 characters")
+        result = server.tool("render_document", markdown="# x")["structuredContent"]
+        expect(result["needsPassword"] is False, f"the result is {result}")
+    expect("wrong-" not in server.log and "123" not in re.sub(r"\d+ ms|\d{4}-\S+", "", server.log), "the log contains a password")
+
+
+@test
+def http_limits_requests_per_client(program):
+    def statuses(server, count, **headers):
+        return [server.request("GET", "/v1/themes", headers=headers)[0] for _ in range(count)]
+
+    with program.serve("--rate-limit", "5") as server:
+        expect(statuses(server, 6) == [200] * 5 + [429], "the limit does not work")
+        answer = server.request("GET", "/v1/themes", headers={"X-Forwarded-For": "192.0.2.1"})
+        expect_error(answer, 429)
+        expect(1 <= int(answer[1]["Retry-After"]) <= 12, f"Retry-After is {answer[1]['Retry-After']}")
+        expect(server.request("GET", "/health")[0] == 200, "health is limited")
+        expect(server.request("GET", "/v1/results/x")[0] == 429, "links are not limited")
+    with program.serve("--rate-limit", "2", "--trust-proxy") as server:
+        for last in ("192.0.2.1", "192.0.2.2"):
+            got = [server.request("GET", "/v1/themes", headers={"X-Forwarded-For": f"198.51.100.{number}, {last}"})[0] for number in range(3)]
+            expect(got == [200, 200, 429], f"statuses behind a proxy are {got}")
+    with program.serve(token=TOKEN) as server:
+        expect(429 in statuses(server, 70), "a server with a token has no limit")
+    with program.serve(token=TOKEN) as server:
+        expect(429 in statuses(server, 70, Authorization="Bearer wrong"), "wrong tokens are not limited")
+    with program.serve() as server:
+        expect(set(statuses(server, 70)) == {200}, "a local server without a token has a limit")
+    with program.serve("--rate-limit", "0", token=TOKEN) as server:
+        expect(set(statuses(server, 70)) == {200}, "the limit cannot be switched off")
 
 
 @test

@@ -1,12 +1,15 @@
 # Starts the HTTP API and the MCP server for this computer:
 #   export DRUCKREIF_TOKEN=$(openssl rand -hex 32)
 #   docker compose --file docker/compose.yaml up
+# For a public server, put a proxy with HTTPS in front, and set DRUCKREIF_PUBLIC_URL and DRUCKREIF_TRUST_PROXY=true.
+# Without the latter, all clients share one rate limit, because Docker and the proxy hide their addresses.
 services:
   druckreif:
     image: ${DRUCKREIF_IMAGE:-druckreif-golang-typst}
     pull_policy: never
     # The container has to listen on all of its own addresses. The port below is only open on this computer.
-    command: ["serve", "--listen", "0.0.0.0:8080", "--public-url", "${DRUCKREIF_PUBLIC_URL:-}"]
+    command: ["serve", "--listen", "0.0.0.0:8080", "--public-url", "${DRUCKREIF_PUBLIC_URL:-}",
+              "--rate-limit", "${DRUCKREIF_RATE_LIMIT:-60}", "--trust-proxy=${DRUCKREIF_TRUST_PROXY:-false}"]
     environment:
       DRUCKREIF_TOKEN: ${DRUCKREIF_TOKEN:?set it to a random text with at least 16 characters}
     ports:

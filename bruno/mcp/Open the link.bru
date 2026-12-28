@@ -1,0 +1,25 @@
+meta {
+  name: Open the link
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{resultUrl}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("is a PDF", function() {
+    expect(res.getHeader("content-type")).to.equal("application/pdf");
+  });
+}
+
+docs {
+  Works without the token. Run "Render text" first.
+}

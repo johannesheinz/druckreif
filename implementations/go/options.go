@@ -91,6 +91,7 @@ func parseOptions(args []string) (options, error) {
 const usage = "usage: druckreif INPUT.md|INPUT.zip [--output FILE.pdf] [--backend typst|latex] [--theme NAME|FILE.json] " +
 	"[--title T] [--author A] [--lang L] [--date D] [--toc] [--interactive] [--force]\n       druckreif doctor [--backend typst|latex]\n" +
 	"       druckreif serve [--listen HOST:PORT] [--parallel N] [--keep-seconds N] [--public-url URL] [--allow-latex]\n" +
+	"                       [--rate-limit N] [--trust-proxy]\n" +
 	"       druckreif mcp [--folder DIR]"
 
 func parseDoctorOptions(args []string) (string, error) {

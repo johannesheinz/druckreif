@@ -147,6 +147,7 @@ druckreif doctor
 
 ``` bash
 druckreif serve [--listen HOST:PORT] [--parallel N] [--keep-seconds N] [--public-url URL] [--allow-latex]
+                [--rate-limit N] [--trust-proxy]
 ```
 
 Status: the Go version has it. The other languages follow.
@@ -156,7 +157,7 @@ Status: the Go version has it. The other languages follow.
 | `POST /v1/render` | The PDF |
 | `GET /v1/themes` | Names and descriptions of the built-in themes |
 | `POST /v1/documents` | Stores a document for the hosted MCP server, returns `documentId` and `expires` |
-| `GET /v1/results/ID` | A PDF that the hosted MCP server made, no token needed |
+| `GET /v1/results/ID` | A PDF that the hosted MCP server made, no token needed, but the password if it has one |
 | `GET /health` | `200` if the server runs, no token needed |
 
 -   `/v1/render` takes a form (`multipart/form-data`). `document` is a
@@ -169,10 +170,19 @@ Status: the Go version has it. The other languages follow.
 -   Errors are JSON: `message`, and `exitCode` if the command line has a
     matching one. Status: usage 400, input and theme 422, limit 413,
     dependency and rendering 500. Without a match: 401 no valid token,
-    403 foreign host or web page, 408 slow upload, 503 busy or full.
+    403 foreign host or web page, 404 unknown or expired, 408 slow upload,
+    429 too many requests, 503 busy or full.
 -   One document is rendered at a time unless `--parallel` allows more. Four
     more may wait. After that, the answer is 503 with `Retry-After`.
 -   Uploads up to 50 MiB, within two minutes.
+-   Rate limit: `--rate-limit` requests per minute for each client address,
+    also for links and wrong tokens, but not for `/health`. Without the
+    option, it is 60 if a token is set, and off if not. 0 switches it off.
+    The answer is 429 with `Retry-After`. IPv6 addresses count per /64
+    network.
+-   `--trust-proxy` takes the client address from the last entry of
+    `X-Forwarded-For`. Only use it behind a proxy that sets this header,
+    because clients could otherwise invent addresses.
 -   Default address: `127.0.0.1:8080`. If other computers can reach the
     address, `DRUCKREIF_TOKEN` (at least 16 characters) is required.
     Clients send it as `Authorization: Bearer ...`. There is no HTTPS; a
@@ -207,6 +217,9 @@ tool errors with the message and exit code of the command line.
 -   It returns a link to the PDF with a random ID. Whoever has the link can
     open it, without the token. The link starts with `--public-url`, or with
     the address of the request.
+-   `password` (8 to 200 characters) protects the link. Browsers ask for it
+    (HTTP Basic authentication, any user name). After 10 wrong passwords,
+    the PDF is deleted. The password is never logged.
 -   Uploads and PDFs are deleted after 15 minutes (`--keep-seconds`). At
     most 100 MiB are stored.
 

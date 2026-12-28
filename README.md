@@ -68,7 +68,13 @@ curl -H "Authorization: Bearer $DRUCKREIF_TOKEN" -F document=@notes.md http://12
 claude mcp add --transport http druckreif-server http://127.0.0.1:8080/mcp --header "Authorization: Bearer $DRUCKREIF_TOKEN"
 ```
 
-The rules, fields and errors are in the [specification](mdprint-project-context.md#http-api). To offer the server to other computers, put a proxy with HTTPS in front of it.
+**Protected links.** The hosted MCP server returns a download link that works for 15 minutes. Ask the assistant to set a password, and the browser asks for it. Any user name works.
+
+**Public servers.** Put a proxy with HTTPS in front, and set `DRUCKREIF_PUBLIC_URL` and `DRUCKREIF_TRUST_PROXY=true`. With a token, every client may send 60 requests per minute (`DRUCKREIF_RATE_LIMIT`, or `--rate-limit` without Docker).
+
+**Bruno.** Open the folder `bruno/` as a collection in [Bruno](https://www.usebruno.com). Copy `bruno/.env.example` to `bruno/.env`, enter your address, token and link password, and choose the environment `local` or `hosted`.
+
+The rules, fields and errors are in the [specification](mdprint-project-context.md#http-api).
 
 ## Themes
 

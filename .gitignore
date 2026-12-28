@@ -10,6 +10,7 @@
 # Local settings and secrets
 .env
 .env.*
+!.env.example
 .claude/settings.local.json
 
 # Rendered next to the input by default

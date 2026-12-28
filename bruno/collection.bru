@@ -1,0 +1,18 @@
+auth {
+  mode: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  # druckreif
+
+  1. Copy `.env.example` to `.env` and enter the address and the token of your server.
+  2. Choose the environment `local` or `hosted` in the top right corner.
+
+  A local server without a token ignores the token.
+
+  In `mcp`, run the requests from top to bottom: some use the link or the document ID of an earlier one.
+}

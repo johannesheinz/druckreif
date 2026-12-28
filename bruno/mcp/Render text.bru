@@ -1,0 +1,49 @@
+meta {
+  name: Render text
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/mcp
+  body: json
+  auth: inherit
+}
+
+headers {
+  Accept: application/json, text/event-stream
+  MCP-Protocol-Version: 2025-06-18
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "render_document",
+      "arguments": {
+        "markdown": "# Hello\n\nThis is **Markdown**.",
+        "theme": "modern"
+      }
+    }
+  }
+}
+
+vars:post-response {
+  resultUrl: res.body.result.structuredContent.url
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("the tool reports no error", function() {
+    expect(res.body.result.isError).to.not.equal(true);
+  });
+}
+
+docs {
+  Returns a download link that expires.
+}

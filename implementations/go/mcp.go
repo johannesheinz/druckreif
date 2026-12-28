@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -212,13 +213,15 @@ func writeText(folder, markdown string) (string, error) {
 type hostedArguments struct {
 	Markdown   string `json:"markdown,omitempty" jsonschema:"the Markdown text to render, without images; give either markdown or documentId"`
 	DocumentID string `json:"documentId,omitempty" jsonschema:"the ID that POST /v1/documents returned for an uploaded .md or .zip file"`
+	Password   string `json:"password,omitempty" jsonschema:"protects the download link, 8 to 200 characters; only set it if the user wants one, and tell the user the password"`
 	renderArguments
 }
 
 type hostedResult struct {
-	URL     string   `json:"url" jsonschema:"download link of the PDF, works without the access token"`
-	Expires string   `json:"expires"`
-	Notices []string `json:"notices"`
+	URL           string   `json:"url" jsonschema:"download link of the PDF, works without the access token"`
+	Expires       string   `json:"expires"`
+	NeedsPassword bool     `json:"needsPassword" jsonschema:"the browser asks for a user name and the password, any user name works"`
+	Notices       []string `json:"notices"`
 }
 
 func (s *server) mcpHandler() http.Handler {
@@ -251,6 +254,9 @@ func (s *server) renderHosted(ctx context.Context, base string, a hostedArgument
 	if (a.DocumentID == "") == (a.Markdown == "") {
 		return hostedResult{}, failf(exitUsage, "give either markdown or documentId")
 	}
+	if length := utf8.RuneCountInString(a.Password); a.Password != "" && (length < 8 || length > 200) {
+		return hostedResult{}, failf(exitUsage, "password must have 8 to 200 characters")
+	}
 	o := a.options()
 	if err := s.check(o); err != nil {
 		return hostedResult{}, err
@@ -275,14 +281,16 @@ func (s *server) renderHosted(ctx context.Context, base string, a hostedArgument
 	if err != nil {
 		return hostedResult{}, err
 	}
-	o.output = filepath.Join(workspace, "result.pdf")
+	o.output = filepath.Join(workspace, resultName)
 	notices, err := s.render(ctx, o)
 	if err != nil {
 		return hostedResult{}, err
 	}
-	id, expires, err := s.store.add(o.output, "result.pdf")
+	id, expires, err := s.store.add(o.output, resultName, a.Password)
 	if err != nil {
 		return hostedResult{}, err
 	}
-	return hostedResult{URL: base + "/v1/results/" + id, Expires: expires.UTC().Format(time.RFC3339), Notices: notices}, nil
+	return hostedResult{
+		URL: base + "/v1/results/" + id, Expires: expires.UTC().Format(time.RFC3339), NeedsPassword: a.Password != "", Notices: notices,
+	}, nil
 }

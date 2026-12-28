@@ -1,0 +1,15 @@
+meta {
+  name: List themes
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/themes
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+}

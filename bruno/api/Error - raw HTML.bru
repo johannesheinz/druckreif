@@ -1,0 +1,30 @@
+meta {
+  name: Error - raw HTML
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/v1/render
+  body: multipartForm
+  auth: inherit
+}
+
+body:multipart-form {
+  document: @file(../corpus/invalid/raw-html.md)
+}
+
+assert {
+  res.status: eq 422
+}
+
+tests {
+  test("explains the error", function() {
+    expect(res.body.exitCode).to.equal(3);
+    expect(res.body.message).to.not.be.empty;
+  });
+}
+
+docs {
+  Errors are JSON with a message, and the exit code of the command line if there is one.
+}

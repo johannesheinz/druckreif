@@ -1,0 +1,30 @@
+meta {
+  name: Render with own theme
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/v1/render
+  body: multipartForm
+  auth: inherit
+}
+
+body:multipart-form {
+  document: @file(../corpus/valid/readme.md)
+  themeFile: @file(../corpus/themes/valid-a5.json)
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("is a PDF", function() {
+    expect(res.getHeader("content-type")).to.equal("application/pdf");
+  });
+}
+
+docs {
+  The theme file has to follow spec/theme.schema.json.
+}

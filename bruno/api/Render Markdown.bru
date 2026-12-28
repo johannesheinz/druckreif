@@ -1,0 +1,38 @@
+meta {
+  name: Render Markdown
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/v1/render
+  body: multipartForm
+  auth: inherit
+}
+
+body:multipart-form {
+  document: @file(../corpus/valid/readme.md)
+  theme: modern
+  ~backend: typst
+  ~title: Another title
+  ~author: Somebody
+  ~date: 2026
+  ~lang: en
+  ~toc: true
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("is a PDF", function() {
+    expect(res.getHeader("content-type")).to.equal("application/pdf");
+  });
+}
+
+docs {
+  Answers with the PDF. The switched-off fields are optional.
+  
+  A single Markdown file cannot contain images. Send a ZIP for that.
+}
