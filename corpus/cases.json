@@ -92,5 +92,12 @@
   {"id":"headings-before-tables/modern","input":"valid/headings-before-tables.md","exit":0,"args":["--theme","modern"],"samePage":["Section ","cell",36]},
   {"id":"headings-before-tables/minimal","input":"valid/headings-before-tables.md","exit":0,"args":["--theme","minimal"],"samePage":["Section ","cell",36]},
   {"id":"headings-before-tables/academic","input":"valid/headings-before-tables.md","exit":0,"args":["--theme","academic"],"samePage":["Section ","cell",36]},
-  {"id":"headings-before-tables/classic-book","input":"valid/headings-before-tables.md","exit":0,"args":["--theme","classic-book"],"samePage":["Section ","cell",36]}
+  {"id":"headings-before-tables/classic-book","input":"valid/headings-before-tables.md","exit":0,"args":["--theme","classic-book"],"samePage":["Section ","cell",36]},
+  {"id":"invalid/metadata-image","input":"invalid/metadata-image.md","exit":3,"args":[]},
+  {"id":"invalid/metadata-image-local","input":"invalid/metadata-image-local.md","exit":3,"args":[]},
+  {"id":"invalid/language-with-math","input":"invalid/language-with-math.md","exit":3,"args":[]},
+  {"id":"invalid/image-size","input":"invalid/image-size.md","exit":3,"args":[]},
+  {"id":"invalid/attachment-case-collision","input":"invalid/attachment-case-collision.zip","exit":3,"args":[]},
+  {"id":"invalid/inner-traversal","input":"invalid/inner-traversal.zip","exit":3,"args":[]},
+  {"id":"valid/ignored-attributes","input":"valid/ignored-attributes.md","exit":0,"args":[],"text":["Heading","marked word","Last paragraph"]}
 ]

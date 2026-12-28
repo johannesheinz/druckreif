@@ -63,7 +63,7 @@ func extract(archive, target string) error {
 	remaining := int64(maxExpandedBytes)
 	for _, entry := range reader.File {
 		name := entry.Name
-		if !filepath.IsLocal(name) || strings.ContainsAny(name, "\\:\x00") || !utf8.ValidString(name) {
+		if !filepath.IsLocal(name) || slices.Contains(strings.Split(name, "/"), "..") || strings.ContainsAny(name, "\\:\x00") || !utf8.ValidString(name) {
 			return failf(exitInput, "unsafe path in archive: %q", name)
 		}
 		mode := entry.Mode()
@@ -146,7 +146,7 @@ func locateDocument(root string) (source, error) {
 		if !attachmentName.MatchString(entry.Name()) {
 			return failf(exitInput, "attachment name is not supported: %q", entry.Name())
 		}
-		if slices.ContainsFunc(result.attachments, func(other string) bool { return filepath.Base(other) == entry.Name() }) {
+		if slices.ContainsFunc(result.attachments, func(other string) bool { return strings.EqualFold(filepath.Base(other), entry.Name()) }) {
 			return failf(exitInput, "attachment name is used twice: %q", entry.Name())
 		}
 		result.attachments = append(result.attachments, file)

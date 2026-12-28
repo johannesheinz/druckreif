@@ -1,6 +1,6 @@
 # druckreif
 
-Turns Markdown (a `.md` file or a ZIP) into print-quality PDFs. The same tool is built in Go, Python, Rust, Kotlin and Elixir to compare the languages. Only Go exists so far. The folder is still called `mdprint`, the old name.
+Turns Markdown (a `.md` file or a ZIP) into print-quality PDFs. The same tool is built in Go, Python, Rust, Kotlin and Elixir to compare the languages. Go is the reference for behavior. Python is done; Rust, Kotlin and Elixir are in progress in their own branches. The folder is still called `mdprint`, the old name.
 
 The specification is `mdprint-project-context.md`. Read it before changing behavior, and update it when a decision changes.
 

@@ -149,7 +149,10 @@ Pandoc reader: `gfm+attributes+implicit_figures+smart`.
 
 -   From GFM: pipe tables, task lists, strikethrough, footnotes, alerts,
     autolinks, fenced code, and math with `$...$` and `$$...$$`.
--   `attributes` adds image sizes such as `{width=50%}`.
+-   `attributes` adds image sizes such as `{width=50%}`. Other key-value
+    attributes are ignored, because Pandoc would turn some of them into
+    Typst code.
+-   Images in the metadata are rejected.
 -   `implicit_figures` turns an image alone in a paragraph into a figure
     with a caption.
 -   `smart` turns straight quotes and `--` into typographic ones, using the

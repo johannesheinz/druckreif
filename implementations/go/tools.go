@@ -10,33 +10,33 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 )
 
 const toolTimeout = 120 * time.Second
 
 func findShared() (string, error) {
-	var starts []string
-	if home := os.Getenv("DRUCKREIF_HOME"); home != "" {
-		starts = []string{home}
-	} else {
-		if executable, err := os.Executable(); err == nil {
-			if resolved, err := filepath.EvalSymlinks(executable); err == nil {
-				starts = append(starts, filepath.Dir(resolved))
-			}
+	start := os.Getenv("DRUCKREIF_HOME")
+	if start == "" {
+		executable, err := os.Executable()
+		if err != nil {
+			return "", failf(exitDependency, "cannot find the program folder: %w", err)
 		}
-		if cwd, err := os.Getwd(); err == nil {
-			starts = append(starts, cwd)
+		if start, err = filepath.EvalSymlinks(executable); err != nil {
+			return "", failf(exitDependency, "cannot find the program folder: %w", err)
 		}
 	}
-	for _, start := range starts {
-		for dir := start; ; dir = filepath.Dir(dir) {
-			if _, err := os.Stat(filepath.Join(dir, "shared", "templates", "druckreif.typ")); err == nil {
-				return filepath.Abs(filepath.Join(dir, "shared"))
-			}
-			if dir == filepath.Dir(dir) {
-				break
-			}
+	start, err := filepath.Abs(start)
+	if err != nil {
+		return "", failf(exitDependency, "cannot find the shared folder: %w", err)
+	}
+	for dir := start; ; dir = filepath.Dir(dir) {
+		if _, err := os.Stat(filepath.Join(dir, "shared", "templates", "druckreif.typ")); err == nil {
+			return filepath.Join(dir, "shared"), nil
+		}
+		if dir == filepath.Dir(dir) {
+			break
 		}
 	}
 	return "", failf(exitDependency, "cannot find the shared folder, set DRUCKREIF_HOME to the repository")
@@ -48,6 +48,8 @@ func runTool(ctx context.Context, dir, name string, args ...string) (string, err
 	command := exec.CommandContext(ctx, name, args...)
 	command.Dir = dir
 	command.WaitDelay = 2 * time.Second
+	command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	command.Cancel = func() error { return syscall.Kill(-command.Process.Pid, syscall.SIGKILL) }
 	var output bytes.Buffer
 	command.Stdout, command.Stderr = &output, &output
 	err := command.Run()

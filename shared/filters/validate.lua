@@ -51,6 +51,55 @@ local function raw_html(element, page_break, line_break)
   reject('raw ' .. element.format .. ' is not supported: ' .. text:sub(1, 60):gsub('%s+', ' '))
 end
 
+-- The path check covers only images in the text, and LaTeX would also read files outside the document folder.
+local function reject_images(value)
+  local kind = pandoc.utils.type(value)
+  if kind == 'Inlines' or kind == 'Blocks' then
+    value:walk({ Image = function() reject('images are not supported in the metadata') end })
+  elseif type(value) == 'table' then
+    for _, child in pairs(value) do reject_images(child) end
+  end
+end
+
+-- Pandoc turns attributes such as typst:fill into Typst code, so only checked image sizes are kept.
+local function without_attributes(e)
+  e.attributes = {}
+  return e
+end
+
+local function image_size(e)
+  local kept = {}
+  for _, key in ipairs({ 'width', 'height' }) do
+    local value = e.attributes[key]
+    if value then
+      if not value:match('^%d+%.?%d*%%?$') and not value:match('^%d+%.?%d*[cm]m$') and not value:match('^%d+%.?%d*[ip][nxt]$') then
+        reject('image size is not supported: ' .. value:sub(1, 40))
+      end
+      kept[key] = value
+    end
+  end
+  e.attributes = kept
+  return e
+end
+
+local function plain_table(t)
+  local function clean(rows)
+    for _, row in ipairs(rows) do
+      row.attr = pandoc.Attr()
+      for _, cell in ipairs(row.cells) do cell.attr = pandoc.Attr() end
+    end
+  end
+  t.attr, t.head.attr, t.foot.attr = pandoc.Attr(), pandoc.Attr(), pandoc.Attr()
+  clean(t.head.rows)
+  clean(t.foot.rows)
+  for _, body in ipairs(t.bodies) do
+    body.attr = pandoc.Attr()
+    clean(body.head)
+    clean(body.body)
+  end
+  return t
+end
+
 local META = { title = true, subtitle = true, author = true, date = true, lang = true, toc = true }
 
 return { {
@@ -68,10 +117,22 @@ return { {
   Image = function(e)
     if e.src:match('^%a[%w+.-]*:') or e.src:match('^//') then reject('external images are not supported: ' .. e.src:sub(1, 80)) end
     if e.src:match('^[/\\]') then reject('absolute image paths are not supported: ' .. e.src) end
+    return image_size(e)
   end,
+  Span = without_attributes,
+  Div = without_attributes,
+  Header = without_attributes,
+  Code = without_attributes,
+  CodeBlock = without_attributes,
+  Table = plain_table,
+  Figure = without_attributes,
   Meta = function(meta)
     local kept = {}
-    for key, value in pairs(meta) do if META[key] then kept[key] = value end end
+    for key, value in pairs(meta) do if META[key] then
+      reject_images(value)
+      kept[key] = value
+    end end
+    if kept.lang then kept.lang = pandoc.utils.stringify(kept.lang) end
     return pandoc.Meta(kept)
   end,
 } }

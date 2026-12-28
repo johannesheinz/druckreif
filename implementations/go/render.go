@@ -46,7 +46,7 @@ func renderWith(ctx context.Context, shared string, o options, allowDownloads bo
 	if err != nil {
 		return err
 	}
-	if err := applyMetadata(doc, shared, o); err != nil {
+	if err := applyMetadata(ctx, doc, shared, o); err != nil {
 		return err
 	}
 	if err := doc.importImages(source.root, jobDir); err != nil {
@@ -90,7 +90,7 @@ func parse(ctx context.Context, shared, markdown, jobDir string) (document, erro
 	return doc, nil
 }
 
-func applyMetadata(doc document, shared string, o options) error {
+func applyMetadata(ctx context.Context, doc document, shared string, o options) error {
 	for key, value := range map[string]string{"title": o.title, "author": o.author, "date": o.date, "lang": o.lang} {
 		if value != "" {
 			doc.setMeta(key, value)
@@ -114,7 +114,7 @@ func applyMetadata(doc document, shared string, o options) error {
 	if o.interactive {
 		input := bufio.NewReader(os.Stdin)
 		for _, key := range []string{"title", "author", "date", "lang"} {
-			answer, err := ask(input, key, strings.TrimSpace(plainText(doc.meta()[key])))
+			answer, err := ask(ctx, input, key, strings.TrimSpace(plainText(doc.meta()[key])))
 			if err != nil {
 				return failf(exitUsage, "cannot read the answer: %w", err)
 			}

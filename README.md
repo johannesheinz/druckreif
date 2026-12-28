@@ -6,7 +6,7 @@ Turns Markdown into print-quality PDFs.
 
 ## Status
 
-The Go version works with both backends: Typst (default) and LaTeX (Tectonic). Python, Rust, Kotlin and Elixir versions will follow. They share the same templates, themes and tests, to compare the languages.
+The [Go](implementations/go) and [Python](implementations/python) versions work with both backends: Typst (default) and LaTeX (Tectonic). Rust, Kotlin and Elixir versions are in progress. They share the same templates, themes and tests, to compare the languages.
 
 ## Usage
 

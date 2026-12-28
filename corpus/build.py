@@ -81,6 +81,8 @@ def main():
     package(INVALID / "no-markdown.zip", [("readme.txt", "x")])
     package(INVALID / "two-markdown-files.zip", [("a.md", "a"), ("b.md", "b")])
     package(INVALID / "bad-attachment-name.zip", [ok, ("attachments/a(b).txt", "x")])
+    package(INVALID / "attachment-case-collision.zip", [ok, ("attachments/a/data.csv", "1"), ("attachments/b/DATA.csv", "2")])
+    package(INVALID / "inner-traversal.zip", [ok, ("a/../b.txt", "x")])
     package(INVALID / "too-many-files.zip", [ok] + [(f"f/{i}", "") for i in range(1001)])
     package(INVALID / "bomb.zip", [ok, ("zeros.bin", bytes(210 << 20))])
 

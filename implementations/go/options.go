@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -101,18 +102,31 @@ func (o *options) loadConfig() error {
 	return nil
 }
 
-func ask(reader *bufio.Reader, label, suggestion string) (string, error) {
+func ask(ctx context.Context, reader *bufio.Reader, label, suggestion string) (string, error) {
 	if suggestion == "" {
 		fmt.Fprintf(os.Stderr, "%s (empty to skip): ", label)
 	} else {
 		fmt.Fprintf(os.Stderr, "%s [%s]: ", label, suggestion)
 	}
-	line, err := reader.ReadString('\n')
-	if err != nil && !errors.Is(err, io.EOF) {
-		return "", err
+	type reply struct {
+		line string
+		err  error
 	}
-	if answer := strings.TrimSpace(line); answer != "" {
-		return answer, nil
+	replies := make(chan reply, 1)
+	go func() {
+		line, err := reader.ReadString('\n')
+		replies <- reply{line, err}
+	}()
+	select {
+	case <-ctx.Done():
+		return "", ctx.Err()
+	case answer := <-replies:
+		if answer.err != nil && !errors.Is(answer.err, io.EOF) {
+			return "", answer.err
+		}
+		if line := strings.TrimSpace(answer.line); line != "" {
+			return line, nil
+		}
+		return suggestion, nil
 	}
-	return suggestion, nil
 }
