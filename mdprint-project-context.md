@@ -38,8 +38,8 @@ rather than implement separate rendering logic.
 
 Accept either a plain Markdown file or a ZIP archive.
 
--   **Plain `.md` file:** images may only be read from the file's own
-    folder and its subfolders.
+-   **Plain `.md`, `.markdown` or `.txt` file:** read as Markdown. Images
+    may only be read from the file's own folder and its subfolders.
 -   **ZIP archive:** the standard package for documents with assets.
 
 Use a ZIP archive as the standard document package. This avoids
@@ -90,19 +90,21 @@ Each field is taken from the first source that has it:
 2.  YAML header in the Markdown file
 3.  User configuration (`~/.config/druckreif/config.json`), for `author`
     and `lang` only
+4.  For `lang` only: the estimate, then `en`
 
 | Field | Used for | If missing |
 |---|---|---|
 | `title` | Title block, running header, PDF metadata | No title block; the first level-1 heading is used for the PDF metadata |
 | `author` | Title block, PDF metadata | Omitted |
 | `date` | Title block | Omitted |
-| `lang` | Hyphenation, quotes, generated labels, PDF metadata | Estimated from the text; if unclear, no hyphenation and English labels |
+| `lang` | Hyphenation, quotes, generated labels, PDF metadata | Estimated from the text; if unclear, English |
 
 Language estimate: the prose (without code and math) is compared with the
 common-word lists in `shared/languages.json` for en, de, fr, es, it, pt,
 nl, sv, da, nb and ru. The best match is used only if the text has at least 20
 words, at least 15% of them are in the list, and the best language has 20%
-more hits than the second. The CLI prints the estimate on stderr.
+more hits than the second. Otherwise `en` is used. The CLI prints the
+estimate or the fallback on stderr.
 
 The CLI asks for missing values only with `--interactive`. Without that
 flag it never prompts, so scripts, Docker and MCP cannot hang.
@@ -110,14 +112,18 @@ flag it never prompts, so scripts, Docker and MCP cannot hang.
 ### CLI contract
 
 ``` bash
-druckreif document.md --theme technical --backend typst --output document.pdf
+druckreif document.md    # writes document.pdf next to the input
+druckreif document.md --theme technical --backend typst --output other.pdf
 druckreif document.zip --theme ./my-theme.json --backend latex --output document.pdf
 druckreif doctor
 ```
 
 -   `--backend` is `typst` unless `latex` is given.
 -   `--theme` takes a built-in name or a path to a JSON file. If it is
-    absent, `technical` is used.
+    absent, `modern` is used.
+-   `--output` is optional. Without it, the PDF gets the name of the input
+    with the ending `.pdf`, in the same folder. An existing PDF is
+    replaced. An empty value is an error.
 -   `doctor` checks that the external tools exist in the pinned versions.
 -   Errors go to stderr. A failed run leaves no partial PDF behind.
 

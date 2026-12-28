@@ -4,6 +4,7 @@ import concurrent.futures
 import json
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -67,8 +68,14 @@ def check_pdf(case, backend, pdf):
 
 def run_case(command, backend, case, out_dir):
     pdf = out_dir / f"{case['id'].replace('/', '-')}-{backend}.pdf"
+    source, output = CORPUS / case["input"], ["--output", str(pdf)]
+    if "copyAs" in case:
+        # Without --output, the PDF has to appear next to the input.
+        folder = Path(tempfile.mkdtemp(dir=out_dir))
+        source, output = shutil.copyfile(source, folder / case["copyAs"]), []
+        pdf = source.with_suffix(".pdf")
     args = [a.replace("@corpus", str(CORPUS)) for a in case["args"]]
-    result = subprocess.run([*command, str(CORPUS / case["input"]), "--backend", backend, "--output", str(pdf), *args],
+    result = subprocess.run([*command, str(source), "--backend", backend, *output, *args],
                             capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     problems = []
     if re.search(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", result.stdout + result.stderr):

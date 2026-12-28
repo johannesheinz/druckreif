@@ -29,7 +29,7 @@ func parseOptions(args []string) (options, error) {
 	flags := flag.NewFlagSet("druckreif", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	flags.StringVar(&o.output, "output", "", "")
-	flags.StringVar(&o.theme, "theme", "technical", "")
+	flags.StringVar(&o.theme, "theme", "modern", "")
 	flags.StringVar(&o.backend, "backend", "typst", "")
 	flags.StringVar(&o.title, "title", "", "")
 	flags.StringVar(&o.author, "author", "", "")
@@ -53,8 +53,12 @@ func parseOptions(args []string) (options, error) {
 		return o, failf(exitUsage, "expected exactly one input file\n%s", usage)
 	}
 	o.input = positional[0]
-	if o.output == "" {
-		return o, failf(exitUsage, "--output is required")
+	outputGiven := false
+	flags.Visit(func(given *flag.Flag) { outputGiven = outputGiven || given.Name == "output" })
+	if !outputGiven {
+		o.output = strings.TrimSuffix(o.input, filepath.Ext(o.input)) + ".pdf"
+	} else if o.output == "" {
+		return o, failf(exitUsage, "--output must not be empty")
 	}
 	if o.backend != "typst" && o.backend != "latex" {
 		return o, failf(exitUsage, "--backend must be typst or latex")
@@ -65,7 +69,7 @@ func parseOptions(args []string) (options, error) {
 	return o, o.loadConfig()
 }
 
-const usage = "usage: druckreif INPUT.md|INPUT.zip --output FILE.pdf [--backend typst|latex] [--theme NAME|FILE.json] " +
+const usage = "usage: druckreif INPUT.md|INPUT.zip [--output FILE.pdf] [--backend typst|latex] [--theme NAME|FILE.json] " +
 	"[--title T] [--author A] [--lang L] [--date D] [--toc] [--interactive]\n       druckreif doctor"
 
 func (o *options) loadConfig() error {

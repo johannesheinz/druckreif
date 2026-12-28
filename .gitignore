@@ -12,14 +12,13 @@
 .env.*
 .claude/settings.local.json
 
-# PDFs rendered into the repository root while testing
-/*.pdf
+# Rendered next to the input by default
+*.pdf
 
 # Downloaded by scripts/fetch_fonts.py
 /shared/fonts/
 
 # Rendered by samples/build.py
-/samples/*.pdf
 /samples/compare/
 
 # Go

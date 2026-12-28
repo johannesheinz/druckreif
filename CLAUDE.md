@@ -1,6 +1,6 @@
 # druckreif
 
-Turns Markdown (a `.md` file or a ZIP) into print-quality PDFs. The same tool is built in Go, Python, Rust, Kotlin and Elixir to compare the languages. Go is the reference for behavior. Python is done; Rust, Kotlin and Elixir are in progress in their own branches. The folder is still called `mdprint`, the old name.
+Turns Markdown (a `.md`, `.markdown` or `.txt` file, or a ZIP) into print-quality PDFs. The same tool is built in Go, Python, Rust, Kotlin and Elixir to compare the languages. Go is the reference for behavior. All five work. Results are in `docs/language-comparison.md`. The folder is still called `mdprint`, the old name.
 
 The specification is `mdprint-project-context.md`. Read it before changing behavior, and update it when a decision changes.
 
@@ -42,6 +42,7 @@ python3 samples/build.py implementations/go/druckreif                # sample PD
 
 ## Pitfalls
 
+- Defaults: backend `typst`, theme `modern`, output next to the input, language `en` if the estimate fails.
 - Typst is the default backend. LaTeX prints emoji in black and white because XeTeX has no color font support.
 - Tectonic's LaTeX packages are from 2021-22, so newer package options are missing.
 - Japanese and Chinese documents need `lang: ja` or `lang: zh`; the language estimate does not cover them.

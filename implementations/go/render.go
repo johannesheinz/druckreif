@@ -11,7 +11,10 @@ import (
 	"strings"
 )
 
-const reader = "gfm+attributes+implicit_figures+smart"
+const (
+	reader           = "gfm+attributes+implicit_figures+smart"
+	fallbackLanguage = "en"
+)
 
 func render(ctx context.Context, shared string, o options) error {
 	return renderWith(ctx, shared, o, false)
@@ -108,8 +111,11 @@ func applyMetadata(ctx context.Context, doc document, shared string, o options) 
 		}
 		if language != "" {
 			fmt.Fprintf(stderr, "druckreif: language estimated as %s, use --lang to override\n", language)
-			doc.setMeta("lang", language)
+		} else {
+			language = fallbackLanguage
+			fmt.Fprintf(stderr, "druckreif: language not recognized, using %s, use --lang to override\n", language)
 		}
+		doc.setMeta("lang", language)
 	}
 	if o.interactive {
 		input := bufio.NewReader(os.Stdin)

@@ -65,7 +65,7 @@
   {"id":"invalid/two-markdown-files","input":"invalid/two-markdown-files.zip","exit":3,"args":[]},
   {"id":"invalid/bad-attachment-name","input":"invalid/bad-attachment-name.zip","exit":3,"args":[]},
   {"id":"invalid/not-a-zip","input":"invalid/not-a-zip.zip","exit":3,"args":[]},
-  {"id":"invalid/wrong-extension","input":"invalid/wrong-extension.txt","exit":3,"args":[]},
+  {"id":"invalid/wrong-extension","input":"invalid/wrong-extension.rst","exit":3,"args":[]},
   {"id":"invalid/missing-file","input":"invalid/does-not-exist.md","exit":3,"args":[]},
   {"id":"limit/bomb","input":"invalid/bomb.zip","exit":7,"args":[]},
   {"id":"limit/too-many-files","input":"invalid/too-many-files.zip","exit":7,"args":[]},
@@ -100,5 +100,13 @@
   {"id":"invalid/attachment-case-collision","input":"invalid/attachment-case-collision.zip","exit":3,"args":[]},
   {"id":"invalid/inner-traversal","input":"invalid/inner-traversal.zip","exit":3,"args":[]},
   {"id":"valid/ignored-attributes","input":"valid/ignored-attributes.md","exit":0,"args":[],"text":["Heading","marked word","Last paragraph"]},
-  {"id":"invalid/terminal-escape","input":"invalid/terminal-escape.md","exit":3,"args":[]}
+  {"id":"invalid/terminal-escape","input":"invalid/terminal-escape.md","exit":3,"args":[]},
+  {"id":"theme/technical-mixed-scripts","input":"valid/unicode-mixed.md","exit":0,"args":["--theme","technical"],"fonts":["NotoSansJP","NotoSansSC"],"backendFonts":{"typst":["NotoColorEmoji"],"latex":["NotoEmoji"]}},
+  {"id":"defaults/theme-is-modern","input":"valid/readme.md","exit":0,"args":[],"fonts":["Inter"]},
+  {"id":"defaults/language-is-english","input":"valid/too-short-to-recognize.md","exit":0,"args":[],"stderr":"not recognized, using en"},
+  {"id":"defaults/output-for-md","input":"valid/readme.md","copyAs":"my notes.v2.MD","exit":0,"args":[]},
+  {"id":"defaults/output-for-markdown","input":"valid/readme.md","copyAs":"notes.markdown","exit":0,"args":[]},
+  {"id":"defaults/output-for-txt","input":"valid/readme.md","copyAs":"notes.txt","exit":0,"args":[]},
+  {"id":"defaults/output-for-zip","input":"valid/attachments.zip","copyAs":"notes.zip","exit":0,"args":[]},
+  {"id":"usage/empty-output","input":"valid/readme.md","copyAs":"notes.md","exit":2,"args":["--output",""]}
 ]

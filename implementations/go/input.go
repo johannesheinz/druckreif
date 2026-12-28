@@ -39,7 +39,7 @@ func loadSource(input, extractDir string) (source, error) {
 		return source{}, failf(exitLimit, "input is larger than %d MiB", maxInputBytes>>20)
 	}
 	switch strings.ToLower(filepath.Ext(input)) {
-	case ".md":
+	case ".md", ".markdown", ".txt":
 		return source{markdown: input, root: filepath.Dir(input)}, nil
 	case ".zip":
 		if err := extract(input, extractDir); err != nil {
@@ -47,7 +47,7 @@ func loadSource(input, extractDir string) (source, error) {
 		}
 		return locateDocument(extractDir)
 	}
-	return source{}, failf(exitInput, "input must be a .md or .zip file: %s", input)
+	return source{}, failf(exitInput, "input must be a .md, .markdown, .txt or .zip file: %s", input)
 }
 
 func extract(archive, target string) error {

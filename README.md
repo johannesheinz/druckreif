@@ -6,7 +6,7 @@ Turns Markdown into print-quality PDFs.
 
 ## Status
 
-The [Go](implementations/go) and [Python](implementations/python) versions work with both backends: Typst (default) and LaTeX (Tectonic). Rust, Kotlin and Elixir versions are in progress. They share the same templates, themes and tests, to compare the languages.
+The [Go](implementations/go), [Python](implementations/python), [Rust](implementations/rust), [Kotlin](implementations/kotlin) and [Elixir](implementations/elixir) versions work with both backends: Typst (default) and LaTeX (Tectonic). All of them share the same templates, themes and tests. See the [language comparison](docs/language-comparison.md).
 
 ## Usage
 
@@ -16,13 +16,16 @@ Requires Pandoc 3.15, Typst 0.15.1, Tectonic 0.17.0 and Python 3.
 python3 scripts/fetch_fonts.py    # downloads 40 MB of fonts once and checks them
 cd implementations/go && go build -o druckreif .
 ./druckreif doctor    # checks the tools and downloads the LaTeX packages once
-./druckreif document.md --theme technical --output document.pdf
-./druckreif document.zip --backend latex --theme ./my-theme.json --output document.pdf
+./druckreif document.md    # writes document.pdf next to the input
+./druckreif document.md --theme technical --output other.pdf
+./druckreif document.zip --backend latex --theme ./my-theme.json
 ```
+
+The input is a `.md`, `.markdown`, `.txt` or `.zip` file. An existing PDF with the same name is replaced. Without `--lang`, the language is estimated from the text, and English is used if that fails.
 
 ## Themes
 
-The same [one-page document](corpus/valid/one-pager.md) in every theme. `technical` is the default.
+The same [one-page document](corpus/valid/one-pager.md) in every theme. `modern` is the default.
 
 ### `modern`
 
