@@ -1,6 +1,7 @@
 """Tests the Docker image, which has to be built before: python3 tests/docker.py [IMAGE]"""
 import json
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,12 @@ def run(image, *args, **variables):
                           stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace")
 
 
+def is_native(image):
+    command = ["docker", "image", "inspect", "--format", "{{.Architecture}}", image]
+    architecture = subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
+    return architecture == {"x86_64": "amd64", "aarch64": "arm64"}.get(platform.machine(), platform.machine())
+
+
 def check_command_line(image, folder):
     document, pdf = folder / "document.md", folder / "document.pdf"
     document.write_text("# Test\n\nText.\n", encoding="utf-8")
@@ -29,8 +36,11 @@ def check_command_line(image, folder):
         yield f"the PDF does not belong to the user: {result.stderr}"
     if (code := run(image, document, "--output", "/opt/x.pdf").returncode) != 2:
         yield f"writing into the image ends with exit code {code} instead of 2"
-    if (code := run(image, document, "--force", DRUCKREIF_MEMORY="16m").returncode) != 7:
-        yield f"too little memory ends with exit code {code} instead of 7"
+    # An emulator for another processor needs more memory than this itself.
+    if is_native(image):
+        result = run(image, document, "--force", DRUCKREIF_MEMORY="24m")
+        if result.returncode != 7 or "was killed" not in result.stderr:
+            yield f"too little memory ends with exit code {result.returncode}: {result.stderr}"
     result = run(image, document, "--force", "--backend", "latex")
     if result.returncode != 5 or "tectonic is not installed" not in result.stderr:
         yield f"LaTeX ends with exit code {result.returncode}: {result.stderr}"
