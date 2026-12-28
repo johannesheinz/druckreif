@@ -14,7 +14,11 @@ import (
 	"time"
 )
 
-const toolTimeout = 120 * time.Second
+const (
+	toolTimeout = 2 * time.Minute
+	// The first run downloads several hundred LaTeX files one by one.
+	warmupTimeout = 15 * time.Minute
+)
 
 func findShared() (string, error) {
 	start := os.Getenv("DRUCKREIF_HOME")
@@ -43,7 +47,11 @@ func findShared() (string, error) {
 }
 
 func runTool(ctx context.Context, dir, name string, args ...string) (string, error) {
-	ctx, cancel := context.WithTimeout(ctx, toolTimeout)
+	return runToolWithin(ctx, toolTimeout, dir, name, args...)
+}
+
+func runToolWithin(ctx context.Context, timeout time.Duration, dir, name string, args ...string) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	command := exec.CommandContext(ctx, name, args...)
 	command.Dir = dir
@@ -57,7 +65,7 @@ func runTool(ctx context.Context, dir, name string, args ...string) (string, err
 	case errors.Is(err, exec.ErrNotFound):
 		return "", failf(exitDependency, "%s is not installed", name)
 	case errors.Is(ctx.Err(), context.DeadlineExceeded):
-		return output.String(), failf(exitLimit, "%s took longer than %s", name, toolTimeout)
+		return output.String(), failf(exitLimit, "%s took longer than %s", name, timeout)
 	case ctx.Err() == nil && wasKilled(err):
 		return output.String(), failf(exitLimit, "%s was killed, probably because it ran out of memory", name)
 	}
@@ -144,7 +152,12 @@ func warmTectonic(ctx context.Context, shared string) error {
 	if err := copyFile(filepath.Join(shared, "templates", "warmup.tex"), filepath.Join(probe, "warmup.tex")); err != nil {
 		return failf(exitDependency, "cannot copy the warm-up file: %w", err)
 	}
-	if output, err := runTool(ctx, probe, "tectonic", "-X", "compile", "--untrusted", "warmup.tex"); err != nil {
+	output, err := runToolWithin(ctx, warmupTimeout, probe, "tectonic", "-X", "compile", "--untrusted", "warmup.tex")
+	var failure *exitError
+	if errors.As(err, &failure) {
+		return err
+	}
+	if err != nil {
 		return failf(exitDependency, "LaTeX warm-up failed: %s", errorLines(output))
 	}
 	for _, language := range []string{"en", "de", "fr", "es", "it", "pt", "nl", "sv", "da", "nb", "ru", "ja", "zh"} {

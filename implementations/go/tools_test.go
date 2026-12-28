@@ -38,3 +38,11 @@ func TestErrorLinesKeepAnUnknownFailure(t *testing.T) {
 		t.Fatalf("got %q", got)
 	}
 }
+
+func TestToolTimeoutIsALimitError(t *testing.T) {
+	_, err := runToolWithin(context.Background(), 100*time.Millisecond, t.TempDir(), "sleep", "10")
+	var exit *exitError
+	if !errors.As(err, &exit) || exit.code != exitLimit {
+		t.Fatalf("got %v", err)
+	}
+}
