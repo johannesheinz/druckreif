@@ -1,0 +1,27 @@
+# Known findings in Typst. As far as we can tell from its dependencies, no document can reach them,
+# see docs/docker-release-checklist.md.
+# "make scan" fails if it finds anything else. Delete a line when a new version fixes it.
+RUSTSEC-2025-0141   bincode
+RUSTSEC-2026-0543   chrono
+RUSTSEC-2026-0204   crossbeam-epoch
+RUSTSEC-2026-0186   memmap2
+RUSTSEC-2024-0436   paste
+RUSTSEC-2026-0194   quick-xml
+RUSTSEC-2026-0195   quick-xml
+RUSTSEC-2026-0206   rustybuzz
+RUSTSEC-2026-0649   serde_json
+RUSTSEC-2026-0650   serde_json
+RUSTSEC-2026-0659   serde_json
+RUSTSEC-2026-0009   time
+RUSTSEC-2026-0192   ttf-parser
+RUSTSEC-2024-0449   unsafe-libyaml
+RUSTSEC-2026-0592   url
+RUSTSEC-2024-0320   yaml-rust
+RUSTSEC-2026-0548   zip
+RUSTSEC-2026-0545   zip
+RUSTSEC-2026-0547   zip
+RUSTSEC-2026-0546   zip
+RUSTSEC-2026-0429   zip
+RUSTSEC-2026-0369   zip
+RUSTSEC-2026-0368   zip
+RUSTSEC-2026-0367   zip

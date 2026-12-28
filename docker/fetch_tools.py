@@ -1,4 +1,4 @@
-"""Downloads the tools listed in docker/tools.json: python3 docker/fetch_tools.py amd64|arm64 TARGET"""
+"""Downloads the Linux tools of a list, by default docker/tools.json: python3 docker/fetch_tools.py amd64|arm64 TARGET [LIST]"""
 import hashlib
 import io
 import json
@@ -26,7 +26,8 @@ def install(path, data):
 
 def main():
     architecture, target = sys.argv[1], Path(sys.argv[2])
-    for tool in json.loads(TOOLS.read_text(encoding="utf-8")):
+    tools = Path(sys.argv[3]) if len(sys.argv) > 3 else TOOLS
+    for tool in json.loads(tools.read_text(encoding="utf-8")):
         print("downloading", tool["name"], flush=True)
         wanted = dict(tool["members"])
         with tarfile.open(fileobj=io.BytesIO(download(tool["archives"][architecture]))) as archive:

@@ -22,6 +22,7 @@ make test
 | `make samples` | Renders sample PDFs to `build/samples`, with Typst and LaTeX side by side in `compare/`, and the pictures in `docs/themes` |
 | `make scan` | Lists the contents of the image and its known vulnerabilities in `build/scan` |
 | `make clean` | Deletes `build` |
+| `python3 tools/check_updates.py` | Looks for new releases of Pandoc, Typst and Tectonic |
 
 For a single test: `python3 tests/cli.py build/druckreif --backend typst --filter unicode`.
 
@@ -47,6 +48,14 @@ Markdown or ZIP -> check and unpack (Go) -> parse and validate (Pandoc, validate
 ```
 
 The command line, the server and MCP all use this one path.
+
+## Automatic checks
+
+- **Every pull request and every push to `main`:** GitHub Actions runs `make test` and `make docker-test` on Linux.
+- **Every week:** `make scan` fails if the image has a vulnerability that is not in `tools/accepted_findings.txt`. A second check fails if Pandoc, Typst or Tectonic have a new release.
+- **Dependabot** opens pull requests for Go modules, base images and GitHub actions.
+
+**Update Pandoc, Typst or Tectonic by hand:** change the version, addresses and checksums in `docker/tools.json` (Tectonic: `tests/tools.json`), the version in `cmd/druckreif/tools.go` and the guides, and for Typst also in `tools/scan.py`. Then run all tests and look at the samples.
 
 ## Common problems
 

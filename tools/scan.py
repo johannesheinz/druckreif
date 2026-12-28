@@ -4,6 +4,7 @@ python3 tools/scan.py [IMAGE]
 
 The programs are static, so a scanner alone misses most of what is in them. This script adds the
 crates of Typst from its lock file, and the Haskell packages of Pandoc from the texts in the program.
+It fails if there are findings that are not in tools/accepted_findings.txt.
 Nothing about the image leaves this computer: the vulnerability databases are downloaded, and the
 scan runs without network.
 """
@@ -22,6 +23,7 @@ OUTPUT = ROOT / "build" / "scan"
 SYFT = "anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03"
 GRYPE = "anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77"
 OSV = "ghcr.io/google/osv-scanner:v2.8.1@sha256:d643fe87a1690564aad3675d994a2b602b03ac8284f54ee832b2222d0c0c2612"
+ACCEPTED = ROOT / "tools" / "accepted_findings.txt"
 TYPST_LOCK_FILE = "https://raw.githubusercontent.com/typst/typst/v0.15.1/Cargo.lock"
 HASKELL_UNIT = re.compile(rb"([A-Za-z][A-Za-z0-9-]*?)-(\d+(?:\.\d+)+)-(?:inplace|[0-9a-f]{4,64})")
 
@@ -133,6 +135,10 @@ def main():
     (path.parent / "vulnerabilities.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"\n== {image}: {len(sbom['components'])} components, {len(findings)} findings, see {path.parent.relative_to(ROOT)}")
     print(*lines, sep="\n", flush=True)
+    accepted = {line.split()[0] for line in ACCEPTED.read_text(encoding="utf-8").splitlines() if not line.startswith("#")}
+    new = [line for line, finding in zip(lines, findings) if not finding["names"] & accepted]
+    if new:
+        sys.exit("\n".join([f"\n{len(new)} new findings, not in tools/accepted_findings.txt:", *new]))
 
 
 if __name__ == "__main__":

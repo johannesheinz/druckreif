@@ -1,0 +1,43 @@
+name: Something is wrong
+description: An error, a crash or a page that looks bad
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Remove private text from your document, and never post an access token.
+        **Security problem?** Do not write it here, see SECURITY.md.
+  - type: dropdown
+    id: interface
+    attributes:
+      label: How do you use druckreif?
+      options: [Command line, Docker, AI assistant (local MCP), AI assistant (hosted MCP), Server (HTTP API)]
+    validations:
+      required: true
+  - type: textarea
+    id: document
+    attributes:
+      label: Smallest document that shows the problem
+      description: Cut it down until only the problem is left. Attach a ZIP if it needs images.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the command and the whole message. For a layout problem, add a picture of the page.
+    validations:
+      required: true
+  - type: input
+    id: theme
+    attributes:
+      label: Theme and backend
+      placeholder: modern, Typst
+  - type: textarea
+    id: versions
+    attributes:
+      label: System and versions
+      description: Your operating system, and the output of "druckreif doctor" (not needed for Docker).
+    validations:
+      required: true

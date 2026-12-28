@@ -1,10 +1,7 @@
 # syntax=docker/dockerfile:1
 # Build it from the repository root: make docker
 
-ARG PYTHON_IMAGE=python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
-ARG GO_IMAGE=golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
-
-FROM --platform=$BUILDPLATFORM ${PYTHON_IMAGE} AS downloads
+FROM --platform=$BUILDPLATFORM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS downloads
 WORKDIR /src
 RUN mkdir -p /root-folders/tmp /root-folders/work /root-folders/home && chmod 1777 /root-folders/tmp
 COPY tools/fetch_fonts.py tools/
@@ -14,7 +11,7 @@ COPY docker/fetch_tools.py docker/tools.json docker/
 ARG TARGETARCH
 RUN python3 docker/fetch_tools.py "$TARGETARCH" /tools
 
-FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS program
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS program
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

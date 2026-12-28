@@ -24,7 +24,8 @@ build/druckreif README.md    # writes README.pdf next to it
 | Let my AI assistant create PDFs | [AI assistants](docs/ai-assistants.md) |
 | Create PDFs from another program, or run a server for my team | [Server](docs/server.md) |
 | Change how the PDF looks | [Themes](docs/themes.md) |
-| Work on druckreif itself | [Development](docs/development.md) |
+| Report a problem or contribute | [Contributing](CONTRIBUTING.md) |
+| Work on the code | [Development](docs/development.md) |
 
 New here? Start with the command line. All guides use the same program, so the options and results are the same everywhere.
 

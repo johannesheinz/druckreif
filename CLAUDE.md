@@ -19,7 +19,7 @@ python3 tests/cli.py build/druckreif --backend typst --filter unicode    # singl
 
 ## Rules
 
-- Pre-release with one developer: finished work goes straight to `main`.
+- Pre-release with one developer: finished work of the maintainer goes straight to `main`. `CONTRIBUTING.md` is for everyone else.
 - Never run Homebrew installs. List the packages and the reasons, and the user installs them.
 - Everything generated goes to `build/`. Only `docs/themes/*.png` is in git; never edit it by hand.
 - Change both templates (`druckreif.typ` and `druckreif.tex`) together, then look at the rendered pages. Passing tests do not prove a good layout.
@@ -34,7 +34,8 @@ python3 tests/cli.py build/druckreif --backend typst --filter unicode    # singl
 
 ## Pitfalls
 
-- Pandoc and Typst versions are pinned in `cmd/druckreif/tools.go`, `docker/tools.json` and the guides, and Typst also in `tools/scan.py`. Change them together.
+- Pandoc, Typst and Tectonic are pinned in several places, see "Automatic checks" in `docs/development.md`. Change them together.
+- GitHub actions are pinned by commit. Test workflow changes with actionlint.
 - Defaults: backend `typst`, theme `modern`, output next to the input, language `en` if the estimate fails.
 - LaTeX prints emoji in black and white because XeTeX has no color font support.
 - Tectonic's LaTeX packages are from 2021-22, so newer package options are missing.

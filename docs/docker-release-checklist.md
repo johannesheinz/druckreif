@@ -8,12 +8,12 @@ The image is built and tested locally. These items are open before anyone else c
 - [ ] **Missing license texts.** Collect the notices of the libraries inside the official Pandoc program, and check that Typst's `NOTICE` covers its libraries. See [third-party notices](../THIRD-PARTY-NOTICES.md).
 - [ ] **Publishing itself.** Choose a registry, and publish from a clean automated build, not from a laptop. Use version tags, not only `latest`, and one tag for arm64 and amd64 together.
 - [ ] **SBOM and signature.** Attach the SBOM and sign the image, so that users can check where it comes from. `make scan` writes the SBOM, but nothing is attached or signed yet, and only the image for this computer's processor is scanned.
-- [ ] **Security contact.** Add a `SECURITY.md` that says how to report a vulnerability.
+- [ ] **Security contact.** `SECURITY.md` exists. Turn on "Private vulnerability reporting" in the settings of the GitHub project, or the described button is missing.
 
 ## Should be done
 
-- [ ] **Regular scans.** Run `make scan` before every release and weekly after it, because new vulnerabilities appear in an unchanged image.
-- [ ] **Updates.** Decide who updates the pinned tools and base images, and how fast after a security fix.
+- [ ] **Regular scans.** GitHub Actions scans weekly. Decide who looks at a failed scan.
+- [ ] **Updates.** Dependabot proposes most of them. Decide who updates Pandoc and Typst, and how fast after a security fix.
 - [ ] **Real amd64 machine.** amd64 is only tested under emulation.
 - [ ] **Real Linux host.** Check file ownership and `--interactive` with `docker/druckreif` in a normal Linux terminal.
 
@@ -23,7 +23,7 @@ The image is built and tested locally. These items are open before anyone else c
 
 - **druckreif, its libraries and the Go standard library:** no findings.
 - **Pandoc:** no findings in the Haskell packages that could be recognized.
-- **Typst:** 8 of the findings are in `zip`, which only the command line tool uses, for updating itself. None was found that a document can reach. All need a new Typst release.
+- **Typst:** 8 of the findings are in `zip`, which only the command line tool uses, for updating itself. None was found that a document can reach. All need a new Typst release. They are listed in `tools/accepted_findings.txt`.
 
 "Cannot be reached" comes from reading the dependency lists, not from testing an attack.
 
