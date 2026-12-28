@@ -42,7 +42,8 @@ end
 
 -- XeTeX has no font fallback, so symbols and emoji that the text fonts lack get an explicit font.
 local function latex_font(code, following)
-  if code >= 0x1F000 or EMOJI_BLOCKS[code] or code == JOINER or code == 0x20E3 or following == EMOJI_SELECTOR then
+  if code >= 0x1F000 or EMOJI_BLOCKS[code] or code == JOINER or code == 0x20E3
+    or (following == EMOJI_SELECTOR and (code > 0x7F or utf8.char(code):match('[0-9#*]'))) then
     return code <= 0x3FFFF and code >= 0x20000 and nil or '\\druckreifemojifont'
   end
   if (code >= 0x2500 and code <= 0x259F) or (code >= 0x2700 and code <= 0x27BF) then return '\\druckreifmonosymbolfont' end
@@ -63,10 +64,13 @@ local function font_runs(text)
   return runs
 end
 
-local function with_emoji_font(escaped)
+-- The text is untrusted. It has to be escaped after it was split, because removing an emoji selector
+-- or adding a group could otherwise turn it into a LaTeX command.
+local function with_emoji_font(text, escape)
   local out = ''
-  for _, run in ipairs(font_runs(escaped)) do
-    out = out .. (run.font == '\\druckreifemojifont' and '{' .. run.font .. '{}' .. run.text .. '}' or run.text)
+  for _, run in ipairs(font_runs(text)) do
+    local escaped = escape(run.text)
+    out = out .. (run.font == '\\druckreifemojifont' and '{' .. run.font .. '{}' .. escaped .. '}' or escaped)
   end
   return out
 end
@@ -79,7 +83,9 @@ local function Str(e)
   end
   local out = pandoc.List({})
   for _, run in ipairs(font_runs(e.text)) do
-    out:insert(run.font and pandoc.RawInline('latex', '{' .. run.font .. '{}' .. run.text .. '}') or pandoc.Str(run.text))
+    if run.font then out:insert(pandoc.RawInline('latex', '{' .. run.font .. '{}')) end
+    out:insert(pandoc.Str(run.text))
+    if run.font then out:insert(pandoc.RawInline('latex', '}')) end
   end
   if japanese then
     out:insert(1, pandoc.RawInline('latex', '{\\druckreifjafont{}'))
@@ -89,6 +95,14 @@ local function Str(e)
 end
 
 local CJK_LABELS = { ja = { figure = '図', contents = '目次' }, zh = { figure = '图', contents = '目录' } }
+
+-- XeTeX takes an emoji selector for a letter, so it would become part of a command such as \textbackslash.
+local function clean_pdf_title(doc)
+  if doc.meta.pdftitle then
+    doc.meta.pdftitle = pandoc.utils.stringify(doc.meta.pdftitle):gsub(utf8.char(EMOJI_SELECTOR), '')
+  end
+  return doc
+end
 
 local function mark_cjk(doc)
   local found = false
@@ -107,14 +121,16 @@ local ESCAPES = { ['\\'] = '\\textbackslash{}', ['{'] = '\\{', ['}'] = '\\}', ['
 local function Code(e)
   if typst then return pandoc.Code(e.text) end
   local text = e.text:gsub('(%l)(%u)', '%1\1%2')
-  local out = text:gsub('.', function(c)
-    if c == '\1' then return '\\allowbreak{}' end
-    local escaped = ESCAPES[c] or c
-    if c:match('[/._%-:=,&?]') then escaped = escaped .. '\\allowbreak{}' end
-    if c == ' ' then escaped = '\\ \\allowbreak{}' end
-    return escaped
-  end)
-  return pandoc.RawInline('latex', '\\druckreifcode{' .. with_emoji_font(out) .. '}')
+  local function escape(run)
+    return (run:gsub('.', function(c)
+      if c == '\1' then return '\\allowbreak{}' end
+      local escaped = ESCAPES[c] or c
+      if c:match('[/._%-:=,&?]') then escaped = escaped .. '\\allowbreak{}' end
+      if c == ' ' then escaped = '\\ \\allowbreak{}' end
+      return escaped
+    end))
+  end
+  return pandoc.RawInline('latex', '\\druckreifcode{' .. with_emoji_font(text, escape) .. '}')
 end
 
 local function CodeBlock(e)
@@ -125,8 +141,10 @@ local function CodeBlock(e)
   if has_emoji or e.text:find(('[!-~]'):rep(60)) then
     -- Tectonic's fvextra cannot break long words inside highlighted tokens, and emoji need a font switch,
     -- so such blocks are not highlighted.
-    local escaped = e.text:gsub('[\\{}]', { ['\\'] = '\\textbackslash{}', ['{'] = '\\{', ['}'] = '\\}' })
-    return raw('\\begin{Shaded}\n\\begin{Highlighting}[]\n' .. with_emoji_font(escaped) .. '\n\\end{Highlighting}\n\\end{Shaded}')
+    local function escape(run)
+      return (run:gsub('[\\{}]', { ['\\'] = '\\textbackslash{}', ['{'] = '\\{', ['}'] = '\\}' }))
+    end
+    return raw('\\begin{Shaded}\n\\begin{Highlighting}[]\n' .. with_emoji_font(e.text, escape) .. '\n\\end{Highlighting}\n\\end{Shaded}')
   end
   local _, breaks = e.text:gsub('\n', '')
   if breaks >= 15 then return block end
@@ -240,5 +258,5 @@ local function Quoted(e)
   return out
 end
 
-return { { Blocks = keep_headings_with_tables }, { Pandoc = mark_cjk }, { Meta = Meta }, { Quoted = Quoted },
+return { { Blocks = keep_headings_with_tables }, { Pandoc = clean_pdf_title }, { Pandoc = mark_cjk }, { Meta = Meta }, { Quoted = Quoted },
   { Div = Div, Code = Code, CodeBlock = CodeBlock, Table = Table, BulletList = BulletList }, { Str = Str } }
