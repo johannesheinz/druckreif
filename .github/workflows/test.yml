@@ -42,6 +42,38 @@ jobs:
         run: build/druckreif doctor
       - run: make test
 
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: assets/fonts
+          key: fonts-${{ hashFiles('assets/fonts.json') }}
+          enableCrossOsArchive: true
+      - name: Install the tools
+        run: |
+          choco install poppler qpdf --yes --no-progress
+          python docker/fetch_tools.py windows-amd64 "$RUNNER_TEMP/tools"
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      - run: python tools/fetch_fonts.py
+      - run: go build -o build/druckreif.exe ./cmd/druckreif
+      - run: build/druckreif.exe doctor
+      - run: go test ./...
+      - run: python tests/cli.py build/druckreif.exe --backend typst
+      - run: python tests/servers.py build/druckreif.exe --filter local_mcp
+
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 45

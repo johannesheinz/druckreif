@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 )
@@ -23,6 +24,9 @@ func addResult(t *testing.T, s *store, content, password string) string {
 }
 
 func TestADownloadSurvivesTheExpiry(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the server is not available on Windows")
+	}
 	s := newStore(t.TempDir(), time.Minute)
 	id := addResult(t, s, "content", "")
 	file, err := s.openResult(id, "", false)

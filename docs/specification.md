@@ -14,6 +14,17 @@ The exact rules of druckreif. For instructions, see the guides in the [README](.
 Not planned: citations and bibliographies, a web editor, a publishing
 platform, raw HTML or LaTeX in documents, and images inside MCP arguments.
 
+## Systems
+
+-   macOS and Linux (arm64 and amd64): everything.
+-   Windows (amd64): command line with Typst, and local MCP. `serve` and
+    `--backend latex` end with exit code 2, because they are not tested
+    there. `doctor` checks Typst only.
+-   On Windows, local MCP rejects paths on another drive or server before it
+    opens them, because opening a network path would log in there.
+-   A tool that takes too long is ended together with all programs that it
+    started, on every system.
+
 ## Input
 
 Either a Markdown file or a ZIP archive.

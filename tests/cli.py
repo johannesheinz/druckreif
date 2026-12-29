@@ -127,12 +127,15 @@ def main():
     parser.add_argument("--filter", default="")
     parser.add_argument("--keep", type=Path)
     options = parser.parse_args()
-    cases = [c for c in json.loads((ROOT / "tests" / "cases.json").read_text()) if options.filter in c["id"]]
+    command = shlex.split(options.command)
+    if Path(command[0]).is_file():
+        command[0] = str(Path(command[0]).absolute())
+    cases = [c for c in json.loads((ROOT / "tests" / "cases.json").read_text(encoding="utf-8")) if options.filter in c["id"]]
     backends = [options.backend] if options.backend else ["typst", "latex"]
     with tempfile.TemporaryDirectory() as temporary, concurrent.futures.ThreadPoolExecutor(4) as pool:
         out_dir = options.keep or Path(temporary)
         out_dir.mkdir(parents=True, exist_ok=True)
-        jobs = [pool.submit(run_case, shlex.split(options.command), b, c, out_dir) for b in backends for c in cases]
+        jobs = [pool.submit(run_case, command, b, c, out_dir) for b in backends for c in cases]
         results = [job.result() for job in jobs]
     failures = [(name, problems) for name, problems in results if problems]
     for name, problems in failures:

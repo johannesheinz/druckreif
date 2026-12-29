@@ -51,11 +51,11 @@ The command line, the server and MCP all use this one path.
 
 ## Automatic checks
 
-- **Every pull request and every push to `main`:** GitHub Actions runs `make test` and `make docker-test` on Linux.
+- **Every pull request and every push to `main`:** GitHub Actions runs `make test` and `make docker-test` on Linux. On Windows, it runs the Go tests, all documents with Typst, and the local MCP server.
 - **Every week:** `make scan` fails if the image has a vulnerability that is not in `tools/accepted_findings.txt`. A second check fails if Pandoc, Typst or Tectonic have a new release.
 - **Dependabot** opens pull requests for Go modules, base images and GitHub actions.
 
-**Update Pandoc, Typst or Tectonic by hand:** change the version, addresses and checksums in `docker/tools.json` (Tectonic: `tests/tools.json`), the version in `cmd/druckreif/tools.go` and the guides, and for Typst also in `tools/scan.py`. Then run all tests and look at the samples.
+**Update Pandoc, Typst or Tectonic by hand:** change the version, addresses and checksums (Linux and Windows) in `docker/tools.json` (Tectonic: `tests/tools.json`), the version in `cmd/druckreif/tools.go` and the guides, and for Typst also in `tools/scan.py`. Then run all tests and look at the samples.
 
 ## Publish a release
 
@@ -65,7 +65,7 @@ The command line, the server and MCP all use this one path.
 
 GitHub Actions then runs all tests and the scan, and only if they pass, it publishes:
 
-- the program for macOS and Linux, each for arm64 and amd64, with checksums
+- the program for macOS and Linux, each for arm64 and amd64, and for Windows on amd64, with checksums
 - the image `ghcr.io/OWNER/druckreif` for arm64 and amd64, with the version and as `latest`
 - the list of contents (SBOM) of the image, and the source of Pandoc, which its license requires
 - signatures. Check a download with `gh attestation verify FILE --repo OWNER/REPOSITORY`
@@ -73,6 +73,10 @@ GitHub Actions then runs all tests and the scan, and only if they pass, it publi
 If a step fails, the release stays a hidden draft. Delete the draft and fix the problem. If the image was not published yet, you can use the version again, otherwise take the next one.
 
 To try the packing on your computer: `make release-files VERSION=1.0.0`.
+
+## Windows
+
+Code that differs is in `process_unix.go` and `process_windows.go`. After a change there, check on any computer that it still compiles: `GOOS=windows go vet ./...`. Only GitHub Actions runs the Windows tests.
 
 ## Common problems
 

@@ -51,7 +51,7 @@ class Program:
         self.temporary = folder / "tmp"
         self.temporary.mkdir()
         self.foreign = set()
-        self.environment = {**os.environ, "TMPDIR": str(self.temporary), "XDG_CONFIG_HOME": str(folder / "config")}
+        self.environment = {**os.environ, "TMPDIR": str(self.temporary), "TMP": str(self.temporary), "TEMP": str(self.temporary), "XDG_CONFIG_HOME": str(folder / "config")}
         self.environment.pop("DRUCKREIF_TOKEN", None)
 
     def render(self, source, *args):
@@ -552,6 +552,7 @@ def local_mcp_renders_files_and_text(program):
     folder = program.folder / "documents"
     shutil.copytree(DOCUMENTS / "valid", folder)
     shutil.copy(DOCUMENTS / "themes/valid-a5.json", folder / "theme.json")
+    latex = [({"path": "readme.md", "output": "latex.pdf", "backend": "latex"}, "latex.pdf", "readme.md", ["--backend", "latex"])]
     with LocalMCP(program, folder, "--allow-latex") as client:
         expect(client.info["serverInfo"]["name"] == "druckreif", f"server is {client.info}")
         expect({tool["name"] for tool in client.call("tools/list", {})["tools"]} == {"list_themes", "render_document"}, "wrong tools")
@@ -561,7 +562,7 @@ def local_mcp_renders_files_and_text(program):
             ({"path": str(folder / "handbook.zip"), "output": "images/h.pdf", "theme": "classic-book"}, "images/h.pdf", "handbook.zip", ["--theme", "classic-book"]),
             ({"path": "german.md", "theme": "theme.json", "toc": True}, "german.pdf", "german.md", ["--theme", str(folder / "theme.json"), "--toc"]),
             ({"markdown": (folder / "math.md").read_text(), "output": "text.pdf"}, "text.pdf", "math.md", []),
-            ({"path": "readme.md", "output": "latex.pdf", "backend": "latex"}, "latex.pdf", "readme.md", ["--backend", "latex"]),
+            *(latex if os.name != "nt" else []),
         ]:
             result = client.tool("render_document", **arguments)
             expect(not result.get("isError"), f"error: {message_of(result)}")
@@ -600,7 +601,7 @@ def local_mcp_stays_in_its_folder(program):
     shutil.copy(DOCUMENTS / "themes/valid-a5.json", outside / "theme.json")
     (folder / "a.md").write_text("# Text")
     (folder / "link.md").symlink_to(outside / "secret.md")
-    (folder / "folder-link").symlink_to(outside)
+    (folder / "folder-link").symlink_to(outside, target_is_directory=True)
     (folder / "link.pdf").symlink_to(outside / "victim.pdf")
     (outside / "victim.pdf").write_text("old")
     with LocalMCP(program, folder) as client:
@@ -615,7 +616,8 @@ def local_mcp_stays_in_its_folder(program):
             ({"path": "a.md", "theme": "../outside/theme.json"}, "not found in"),
             ({"path": "a.md", "output": "a.md", "replace": True}, "must end with .pdf"),
             ({"markdown": "# x"}, "needs output"),
-            ({"path": "a.md", "backend": "latex"}, "LaTeX is not enabled"),
+            ({"path": "a.md", "backend": "latex"}, "LaTeX is not"),
+            ({"path": r"\\127.0.0.1\share\secret.md"}, "not found in"),
             ({}, "either path or markdown"),
             ({"path": "a.md", "markdown": "# x"}, "either path or markdown"),
             ({"markdown": "![x](a.png)", "output": "x.pdf"}, "exit code 3"),
