@@ -24,12 +24,12 @@ python3 tests/cli.py build/druckreif --backend typst --filter unicode    # singl
 - Passing tests do not prove a good layout. Look at the rendered pages.
 - LaTeX stays out of the Docker image and needs `--allow-latex` in `serve` and `mcp`, because Tectonic contains a vulnerable PNG library.
 - Themes are data, never template code.
-- A new font needs a pinned URL and SHA-256 in `assets/fonts.json`, its license in `licenses/` and an entry in `THIRD-PARTY-NOTICES.md`.
+- A new font needs a pinned version, URL and SHA-256 in `assets/fonts.json`, its license in `licenses/` and an entry in `THIRD-PARTY-NOTICES.md`.
 - The guides in `docs/` are split by use case: when to use it, setup, example, common problems. Keep that structure, and keep `bruno/` in line with the API.
 
 ## Pitfalls
 
-- Pandoc, Typst and Tectonic are pinned in several places, see "Automatic checks" in `docs/development.md`.
+- Versions of fonts, Pandoc, Typst and Tectonic come from the JSON files. Change them there and run `tools/update_pins.py`, see "Updates" in `docs/development.md`.
 - GitHub actions are pinned by commit. Check workflow changes with actionlint.
 - XeTeX has no color font support, so LaTeX prints emoji in black and white.
 - Tectonic's LaTeX packages are from 2021-22, so newer package options are missing.

@@ -16,6 +16,11 @@ def is_current(font):
     return path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == font["sha256"]
 
 
+def download(url):
+    with urllib.request.urlopen(url, timeout=60) as response:
+        return response.read()
+
+
 def install(font, data):
     if hashlib.sha256(data).hexdigest() != font["sha256"]:
         sys.exit(f"wrong checksum for {font['file']}, nothing was installed for it")
@@ -27,19 +32,19 @@ def install(font, data):
 def main():
     TARGET.mkdir(exist_ok=True)
     for source in json.loads((ASSETS / "fonts.json").read_text(encoding="utf-8")):
+        version = source["version"]
         missing = [font for font in source["files"] if not is_current(font)]
         if not missing:
-            print("ok        ", source["name"])
+            print("ok        ", source["name"], version)
             continue
-        print("downloading", source["name"], flush=True)
-        with urllib.request.urlopen(source["url"], timeout=60) as response:
-            download = response.read()
-        if "member" in missing[0]:
-            with zipfile.ZipFile(io.BytesIO(download)) as archive:
+        print("downloading", source["name"], version, flush=True)
+        if "archive" in source:
+            with zipfile.ZipFile(io.BytesIO(download(source["archive"].format(version=version)))) as archive:
                 for font in missing:
-                    install(font, archive.read(font["member"]))
+                    install(font, archive.read(font["member"].format(version=version)))
         else:
-            install(missing[0], download)
+            for font in missing:
+                install(font, download(font["url"].format(version=version)))
 
 
 if __name__ == "__main__":

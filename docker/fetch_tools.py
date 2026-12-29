@@ -10,11 +10,12 @@ from pathlib import Path, PurePosixPath
 TOOLS = Path(__file__).resolve().parent / "tools.json"
 
 
-def download(entry):
-    with urllib.request.urlopen(entry["url"], timeout=60) as response:
+def download(entry, version):
+    url = entry["url"].format(version=version)
+    with urllib.request.urlopen(url, timeout=60) as response:
         data = response.read()
     if hashlib.sha256(data).hexdigest() != entry["sha256"]:
-        sys.exit(f"wrong checksum for {entry['url']}")
+        sys.exit(f"wrong checksum for {url}")
     return data
 
 
@@ -28,9 +29,10 @@ def main():
     architecture, target = sys.argv[1], Path(sys.argv[2])
     tools = Path(sys.argv[3]) if len(sys.argv) > 3 else TOOLS
     for tool in json.loads(tools.read_text(encoding="utf-8")):
-        print("downloading", tool["name"], flush=True)
+        version = tool["version"]
+        print("downloading", tool["name"], version, flush=True)
         wanted = dict(tool["members"])
-        with tarfile.open(fileobj=io.BytesIO(download(tool["archives"][architecture]))) as archive:
+        with tarfile.open(fileobj=io.BytesIO(download(tool["archives"][architecture], version))) as archive:
             for member in archive:
                 name = PurePosixPath(member.name).name
                 if member.isfile() and name in wanted:
@@ -38,7 +40,7 @@ def main():
         if wanted:
             sys.exit(f"{tool['name']} does not contain {', '.join(wanted)}")
         for file in tool["files"]:
-            install(target / file["target"], download(file))
+            install(target / file["target"], download(file, version))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "Waits a week after a release, so that a broken or malicious version is probably noticed before.",
+    "Security updates of Go modules do not wait. See docs/development.md."
+  ],
+  "extends": ["config:recommended", ":semanticCommitsDisabled"],
+  "minimumReleaseAge": "7 days",
+  "osvVulnerabilityAlerts": true,
+  "prHourlyLimit": 0,
+  "ignorePaths": [],
+  "commitMessageTopic": "{{depName}}",
+  "customManagers": [
+    {
+      "description": "Fonts and programs. tools/update_pins.py completes the update",
+      "customType": "jsonata",
+      "fileFormat": "json",
+      "managerFilePatterns": ["assets/fonts.json", "docker/tools.json", "tests/tools.json"],
+      "matchStrings": [
+        "$[repository].{\"depName\": name, \"packageName\": repository, \"currentValue\": version, \"extractVersion\": \"^\" & $replace(tag, \"{version}\", \"(?<version>.+)\") & \"$\"}"
+      ],
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "loose"
+    },
+    {
+      "description": "Scanners",
+      "customType": "regex",
+      "managerFilePatterns": ["tools/scan.py"],
+      "matchStrings": ["\"(?<depName>[a-z./-]+):(?<currentValue>v[0-9.]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["gomod"],
+      "groupName": "Go modules"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub actions"
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["tools/scan.py"],
+      "groupName": "scanners"
+    },
+    {
+      "matchManagers": ["custom.jsonata"],
+      "allowedVersions": "/^[0-9]+(\\.[0-9]+)+$/",
+      "prBodyNotes": [
+        "**Tests do not see a bad layout.** Run `make samples` and look at the pages before you merge. For a font, also compare its license with the text in `licenses/`."
+      ],
+      "postUpgradeTasks": {
+        "commands": ["python3 tools/update_pins.py \"{{{depName}}}\""],
+        "fileFilters": [
+          "assets/fonts.json",
+          "docker/tools.json",
+          "tests/tools.json",
+          "cmd/druckreif/tools.go",
+          "README.md",
+          "THIRD-PARTY-NOTICES.md",
+          "docs/command-line.md",
+          "docs/development.md"
+        ],
+        "installTools": { "python": {} }
+      }
+    },
+    {
+      "description": "Its releases are named by date, such as 2026-09-24-unicode18_0",
+      "matchDepNames": ["Noto Color Emoji"],
+      "versioning": "regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})-unicode",
+      "allowedVersions": "/-unicode/"
+    },
+    {
+      "description": "This registry does not tell when an image was published",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/**"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    }
+  ]
+}
