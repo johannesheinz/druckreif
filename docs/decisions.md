@@ -78,7 +78,8 @@ Measured in December 2026 on an Apple M4 Pro, for the command line only.
 ### LaTeX is off for foreign documents
 
 - **Why:** Tectonic contains an old PNG library with known vulnerabilities, so a prepared image could attack the program. That is why the Docker image has no LaTeX, and the servers need `--allow-latex`.
-- **Lesson:** in December 2026, a document could also run LaTeX commands through invisible characters. That is fixed and has a test, but do not use `--backend latex` with commits before "Fix LaTeX injection through emoji selectors". Typst was not affected.
+- **Lesson:** in December 2026, a document could also run LaTeX commands through invisible characters. That is fixed and has a test, but do not use `--backend latex` with commits before "Fix LaTeX injection through emoji selectors".
+- **Typst had a similar hole:** the language of a code block could contain Typst code. It could only read files in the temporary folder of the same run, because Typst cannot leave it. Fixed with a test in "Fix Typst injection through the code block language".
 
 ### One small Docker image
 

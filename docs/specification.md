@@ -74,6 +74,9 @@ Pandoc reader: `gfm+attributes+implicit_figures+smart`.
 -   `attributes` adds image sizes such as `{width=50%}`. Other key-value
     attributes are ignored, because Pandoc would turn some of them into
     Typst code.
+-   The language of a code block may contain letters, digits and `_+#.-`.
+    Any other language is ignored, and the code is printed without
+    highlighting.
 -   Images in the metadata are rejected.
 -   `implicit_figures` turns an image alone in a paragraph into a figure
     with a caption.
