@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"unicode"
 )
@@ -94,38 +95,65 @@ func (d document) firstHeading() string {
 }
 
 func (d document) importImages(root, jobDir string) error {
-	imported := map[string]string{}
+	images := imageImport{root: root, jobDir: jobDir, names: map[string]string{}}
 	var failure error
 	walk(d.raw["blocks"], func(kind string, n map[string]any) bool {
 		if kind != "Image" || failure != nil {
 			return failure == nil
 		}
 		target := n["c"].([]any)[2].([]any)
-		reference := target[0].(string)
-		if _, done := imported[reference]; !done {
-			name := ""
-			if name, failure = importImage(root, reference, jobDir, len(imported)+1); failure != nil {
-				return false
-			}
-			imported[reference] = name
+		name, err := images.add(target[0].(string))
+		if err != nil {
+			failure = err
+			return false
 		}
-		target[0] = imported[reference]
+		target[0] = name
 		return true
 	})
 	return failure
 }
 
-func importImage(root, reference, jobDir string, index int) (string, error) {
-	file, err := resolveImage(root, reference)
+type importedImage struct {
+	name string
+	info os.FileInfo
+}
+
+// imageImport copies each image once. Otherwise a small document could fill the disk
+// by writing the path of the same image in many ways.
+type imageImport struct {
+	root, jobDir string
+	names        map[string]string
+	images       []importedImage
+}
+
+func (i *imageImport) add(reference string) (string, error) {
+	file, err := resolveImage(i.root, reference)
 	if err != nil {
 		return "", err
 	}
-	extension, err := imageExtension(file)
-	if err != nil {
-		return "", err
+	if name, done := i.names[file]; done {
+		return name, nil
 	}
-	name := fmt.Sprintf("image-%d%s", index, extension)
-	return name, copyFile(file, filepath.Join(jobDir, name))
+	info, err := os.Stat(file)
+	if err != nil {
+		return "", failf(exitInput, "cannot read image: %w", err)
+	}
+	// Paths can still differ for the same file, such as in upper and lower case on a Mac.
+	known := slices.IndexFunc(i.images, func(image importedImage) bool { return os.SameFile(image.info, info) })
+	if known < 0 {
+		extension, err := imageExtension(file)
+		if err != nil {
+			return "", err
+		}
+		name := fmt.Sprintf("image-%d%s", len(i.images)+1, extension)
+		if err := copyFile(file, filepath.Join(i.jobDir, name)); err != nil {
+			return "", err
+		}
+		known = len(i.images)
+		i.images = append(i.images, importedImage{name, info})
+	}
+	i.names[file] = i.images[known].name
+	return i.names[file], nil
 }
 
 type languageData struct {
