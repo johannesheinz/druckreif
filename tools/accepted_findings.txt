@@ -13,6 +13,8 @@ RUSTSEC-2026-0649   serde_json
 RUSTSEC-2026-0650   serde_json
 RUSTSEC-2026-0659   serde_json
 RUSTSEC-2026-0009   time
+RUSTSEC-2026-0729   tiny_http
+RUSTSEC-2026-0730   tiny_http
 RUSTSEC-2026-0192   ttf-parser
 RUSTSEC-2024-0449   unsafe-libyaml
 RUSTSEC-2026-0592   url

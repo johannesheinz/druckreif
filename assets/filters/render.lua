@@ -133,9 +133,17 @@ local function Code(e)
   return pandoc.RawInline('latex', '\\druckreifcode{' .. with_emoji_font(text, escape) .. '}')
 end
 
+-- Typst ends the language at the first other character and prints the rest as code.
+local TYPST_LANGUAGES = { ['c++'] = 'cpp', ['c#'] = 'cs', ['f#'] = 'fs' }
+
+local function typst_language(language)
+  local name = language and (TYPST_LANGUAGES[language:lower()] or language)
+  return name and name:match('^[%a_][%w_-]*$')
+end
+
 local function CodeBlock(e)
   local language = e.classes[1]
-  if typst then return pandoc.CodeBlock(e.text, pandoc.Attr('', language and { language } or {})) end
+  if typst then return pandoc.CodeBlock(e.text, pandoc.Attr('', { typst_language(language) })) end
   local block = pandoc.CodeBlock(e.text, pandoc.Attr('', { language or 'default' }))
   local has_emoji = contains(e.text, function(code) return latex_font(code) == '\\druckreifemojifont' end)
   if has_emoji or e.text:find(('[!-~]'):rep(60)) then

@@ -16,6 +16,7 @@ build: ## Build the program: build/druckreif
 
 test: build ## Run all tests except Docker (needs Tectonic, Poppler and qpdf)
 	@test -z "$$(gofmt -l cmd)" || { echo "run gofmt -w cmd"; exit 1; }
+	python3 tools/update_pins.py --check
 	go vet ./...
 	go test ./...
 	python3 tests/cli.py $(PROGRAM)

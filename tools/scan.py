@@ -24,7 +24,7 @@ SYFT = "anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a01
 GRYPE = "anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77"
 OSV = "ghcr.io/google/osv-scanner:v2.8.1@sha256:d643fe87a1690564aad3675d994a2b602b03ac8284f54ee832b2222d0c0c2612"
 ACCEPTED = ROOT / "tools" / "accepted_findings.txt"
-TYPST_LOCK_FILE = "https://raw.githubusercontent.com/typst/typst/v0.15.1/Cargo.lock"
+TOOLS = ROOT / "docker" / "tools.json"
 HASKELL_UNIT = re.compile(rb"([A-Za-z][A-Za-z0-9-]*?)-(\d+(?:\.\d+)+)-(?:inplace|[0-9a-f]{4,64})")
 
 
@@ -42,7 +42,8 @@ def component(kind, name, version, origin):
 
 
 def hidden_components(archive):
-    with urllib.request.urlopen(TYPST_LOCK_FILE, timeout=60) as response:
+    typst = next(tool["version"] for tool in json.loads(TOOLS.read_text(encoding="utf-8")) if tool["name"] == "Typst")
+    with urllib.request.urlopen(f"https://raw.githubusercontent.com/typst/typst/v{typst}/Cargo.lock", timeout=60) as response:
         lock = tomllib.loads(response.read().decode())
     for package in lock["package"]:
         if "source" in package:

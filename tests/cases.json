@@ -42,6 +42,8 @@
   {"id":"theme/modern","input":"valid/showcase.zip","exit":0,"args":["--theme","modern"],"pageSize":[210,297]},
   {"id":"theme/modern-unicode","input":"valid/unicode.md","exit":0,"args":["--theme","modern"]},
   {"id":"valid/hidden-commands","input":"valid/hidden-commands.md","exit":0,"args":[],"notText":["46662"]},
+  {"id":"valid/hidden-code-language","input":"valid/hidden-code-language.md","exit":0,"args":[],"text":["first block","second block","third block","fourth_block","fifth block","sixth_block","seventh_block"],"notText":["INJECTED","46662"]},
+  {"id":"valid/code-languages","input":"valid/code-languages.md","exit":0,"args":[],"text":["first_block","second_block","third_block","fourth_block","fifth_block","sixth_block"],"notText":["+","#",".net"]},
   {"id":"invalid/raw-html","input":"invalid/raw-html.md","exit":3,"args":[]},
   {"id":"invalid/raw-html-inline","input":"invalid/raw-html-inline.md","exit":3,"args":[]},
   {"id":"invalid/math-input","input":"invalid/math-input.md","exit":3,"args":[]},

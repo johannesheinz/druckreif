@@ -85,6 +85,9 @@ Pandoc reader: `gfm+attributes+implicit_figures+smart`.
 -   `attributes` adds image sizes such as `{width=50%}`. Other key-value
     attributes are ignored, because Pandoc would turn some of them into
     Typst code.
+-   The language of a code block may contain letters, digits and `_+#.-`.
+    Any other language is ignored, and the code is printed without
+    highlighting.
 -   Images in the metadata are rejected.
 -   `implicit_figures` turns an image alone in a paragraph into a figure
     with a caption.
@@ -96,7 +99,8 @@ Pandoc reader: `gfm+attributes+implicit_figures+smart`.
     because LaTeX math could otherwise read files.
 -   Chinese and Japanese should set `lang`, because the language estimate
     does not cover them. Korean is not supported yet.
--   Images must be PNG or JPEG. SVG is not supported yet.
+-   Images must be PNG or JPEG. SVG is not supported yet. An image that is
+    used several times is copied only once, however its path is written.
 -   Relative links to other files are printed as plain text.
 -   A table of contents is generated on request (`--toc` or `toc: true`).
 -   Citations and bibliographies are not supported.

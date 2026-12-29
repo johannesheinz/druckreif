@@ -78,7 +78,8 @@ Measured in December 2026 on an Apple M4 Pro, for the command line only.
 ### LaTeX is off for foreign documents
 
 - **Why:** Tectonic contains an old PNG library with known vulnerabilities, so a prepared image could attack the program. That is why the Docker image has no LaTeX, and the servers need `--allow-latex`.
-- **Lesson:** in December 2026, a document could also run LaTeX commands through invisible characters. That is fixed and has a test, but do not use `--backend latex` with commits before "Fix LaTeX injection through emoji selectors". Typst was not affected.
+- **Lesson:** in December 2026, a document could also run LaTeX commands through invisible characters. That is fixed and has a test, but do not use `--backend latex` with commits before "Fix LaTeX injection through emoji selectors".
+- **Typst had a similar hole:** the language of a code block could contain Typst code. It could only read files in the temporary folder of the same run, because Typst cannot leave it. Fixed with a test in "Fix Typst injection through the code block language".
 
 ### One small Docker image
 
@@ -89,6 +90,14 @@ Measured in December 2026 on an Apple M4 Pro, for the command line only.
 
 - **Rule:** druckreif only deletes files that it created itself in the same run, never by name or age.
 - **Why:** a folder with a similar name could belong to another program, or to a second druckreif that is still working. **Price:** if the program is killed hard, its folder stays behind.
+
+## Systems
+
+### Windows with Typst only, and without the server
+
+- **Alternatives:** only WSL, or everything as on the other systems.
+- **Why:** the command line and local MCP are what people use on their own computer. Tectonic and the server were never tested on Windows. Both work there with WSL, and the server also with Docker.
+- **Price:** ending a tool with all its children needs its own code on Windows, and only GitHub Actions runs all its tests.
 
 ## Servers
 
@@ -108,9 +117,12 @@ Measured in December 2026 on an Apple M4 Pro, for the command line only.
 
 ## Project
 
-### Dependabot instead of Renovate
+### Renovate instead of Dependabot
 
-- **Why:** it is built into GitHub and needs no extra app. Pandoc, Typst and Tectonic are updated by hand, because a new version can change the layout.
+- **Alternatives:** Dependabot, which we had first. It is built into GitHub, but does not know Pandoc, Typst, Tectonic, the fonts and the scanners.
+- **Why our own workflow:** a new version also needs new checksums, and the free Renovate app does not run scripts. The workflow may only run `tools/update_pins.py`.
+- **Price:** it needs an access token, because the one of GitHub Actions cannot change workflows.
+- **Rule:** nothing is merged automatically, because a new version can change the layout.
 
 ### A rebuilt git history
 

@@ -67,6 +67,13 @@ local function without_attributes(e)
   return e
 end
 
+-- Pandoc writes the language unescaped behind the backticks of Typst, so a backtick in it would end the code block.
+local function code_block(e)
+  local language = e.classes[1]
+  local is_safe = language and language:match('^[%w_+#.-]+$')
+  return pandoc.CodeBlock(e.text, pandoc.Attr('', is_safe and { language } or {}))
+end
+
 local function image_size(e)
   local kept = {}
   for _, key in ipairs({ 'width', 'height' }) do
@@ -123,7 +130,7 @@ return { {
   Div = without_attributes,
   Header = without_attributes,
   Code = without_attributes,
-  CodeBlock = without_attributes,
+  CodeBlock = code_block,
   Table = plain_table,
   Figure = without_attributes,
   Meta = function(meta)

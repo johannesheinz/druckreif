@@ -14,17 +14,17 @@ The image is built and tested locally. These items are open before anyone else c
 ## Should be done
 
 - [ ] **Regular scans.** GitHub Actions scans weekly. Decide who looks at a failed scan.
-- [ ] **Updates.** Dependabot proposes most of them. Decide who updates Pandoc and Typst, and how fast after a security fix.
+- [ ] **Updates.** Renovate proposes them. Create its [access token](development.md#updates), and decide who merges Pandoc and Typst, and how fast after a security fix.
 - [ ] **Real amd64 machine.** amd64 is only tested under emulation.
 - [ ] **Real Linux host.** Check file ownership and `--interactive` with `docker/druckreif` in a normal Linux terminal.
 
 ## Result of the last scan
 
-`make scan` writes an SBOM (CycloneDX) and `vulnerabilities.txt` to `build/scan/`. Scanners: Syft 1.58.0, Grype 0.124.0 and OSV-Scanner 2.8.1. Result: 620 components, 24 findings, all in Typst.
+`make scan` writes an SBOM (CycloneDX) and `vulnerabilities.txt` to `build/scan/`. Scanners: Syft 1.58.0, Grype 0.124.0 and OSV-Scanner 2.8.1. Result on 2026-12-29: 620 components, 26 findings, all in Typst.
 
 - **druckreif, its libraries and the Go standard library:** no findings.
 - **Pandoc:** no findings in the Haskell packages that could be recognized.
-- **Typst:** 8 of the findings are in `zip`, which only the command line tool uses, for updating itself. None was found that a document can reach. All need a new Typst release. They are listed in `tools/accepted_findings.txt`.
+- **Typst:** 8 of the findings are in `zip`, which only the command line tool uses, for updating itself. 2 are in `tiny_http`, the web server for the live preview of `typst watch`. druckreif only runs `typst compile`. None was found that a document can reach. All need a new Typst release. They are listed in `tools/accepted_findings.txt`.
 
 "Cannot be reached" comes from reading the dependency lists, not from testing an attack.
 
