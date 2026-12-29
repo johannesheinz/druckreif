@@ -1,64 +1,73 @@
 [
   {
-    "name": "Source Serif 4 4.005",
-    "url": "https://github.com/adobe-fonts/source-serif/releases/download/4.005R/source-serif-4.005_Desktop.zip",
+    "name": "Source Serif 4",
+    "version": "4.005",
+    "repository": "adobe-fonts/source-serif",
+    "tag": "{version}R",
+    "archive": "https://github.com/adobe-fonts/source-serif/releases/download/{version}R/source-serif-{version}_Desktop.zip",
     "files": [
       {
         "file": "SourceSerif4-Regular.otf",
-        "member": "source-serif-4.005_Desktop/OTF/SourceSerif4-Regular.otf",
+        "member": "source-serif-{version}_Desktop/OTF/SourceSerif4-Regular.otf",
         "sha256": "edf160d0d584deee8a3bb2c3371b2a7624ca63580fbe02c57c1f4c91e84d8787"
       },
       {
         "file": "SourceSerif4-Italic.otf",
-        "member": "source-serif-4.005_Desktop/OTF/SourceSerif4-It.otf",
+        "member": "source-serif-{version}_Desktop/OTF/SourceSerif4-It.otf",
         "sha256": "f8062257f4693e438a8e317c9fe2b4393f0d4eed84d897edcbfd733c30a1c1a1"
       },
       {
         "file": "SourceSerif4-Bold.otf",
-        "member": "source-serif-4.005_Desktop/OTF/SourceSerif4-Bold.otf",
+        "member": "source-serif-{version}_Desktop/OTF/SourceSerif4-Bold.otf",
         "sha256": "f5fb9a7b1611353fdfebcf8b1e46c7d9108470f25999b841816d8b643b1856ff"
       },
       {
         "file": "SourceSerif4-BoldItalic.otf",
-        "member": "source-serif-4.005_Desktop/OTF/SourceSerif4-BoldIt.otf",
+        "member": "source-serif-{version}_Desktop/OTF/SourceSerif4-BoldIt.otf",
         "sha256": "ebb5394e1e11e09480619c9bb10f020aded9530833edcbdb735a4702ae6fa09e"
       }
     ]
   },
   {
-    "name": "Libertinus 7.051",
-    "url": "https://github.com/alerque/libertinus/releases/download/v7.051/Libertinus-7.051.zip",
+    "name": "Libertinus",
+    "version": "7.051",
+    "repository": "alerque/libertinus",
+    "tag": "v{version}",
+    "archive": "https://github.com/alerque/libertinus/releases/download/v{version}/Libertinus-{version}.zip",
     "files": [
       {
         "file": "LibertinusSerif-Regular.otf",
-        "member": "Libertinus-7.051/static/OTF/LibertinusSerif-Regular.otf",
+        "member": "Libertinus-{version}/static/OTF/LibertinusSerif-Regular.otf",
         "sha256": "fcf06307a77367394fcb0ccb241e59eea70dba3d732be309647611224679c733"
       },
       {
         "file": "LibertinusSerif-Italic.otf",
-        "member": "Libertinus-7.051/static/OTF/LibertinusSerif-Italic.otf",
+        "member": "Libertinus-{version}/static/OTF/LibertinusSerif-Italic.otf",
         "sha256": "9a393d63d6e05f620d3dc0190dfd35a8ede58c0808cf0fc9de7fcb9c723e4c24"
       },
       {
         "file": "LibertinusSerif-Bold.otf",
-        "member": "Libertinus-7.051/static/OTF/LibertinusSerif-Bold.otf",
+        "member": "Libertinus-{version}/static/OTF/LibertinusSerif-Bold.otf",
         "sha256": "0264914210ed51b3231ebc92ce529e9f2e166ba9eebf0cd4a579558690a27b64"
       },
       {
         "file": "LibertinusSerif-BoldItalic.otf",
-        "member": "Libertinus-7.051/static/OTF/LibertinusSerif-BoldItalic.otf",
+        "member": "Libertinus-{version}/static/OTF/LibertinusSerif-BoldItalic.otf",
         "sha256": "47a665259f09f554f5d133d7718cdad43ff462c6a6b2328f38023465e62d57ce"
       },
       {
         "file": "LibertinusMath-Regular.otf",
-        "member": "Libertinus-7.051/static/OTF/LibertinusMath-Regular.otf",
+        "member": "Libertinus-{version}/static/OTF/LibertinusMath-Regular.otf",
         "sha256": "ded714b0d3808af527438ed7a85f16933133f66a12104c4a83db4cc248888011"
       }
     ]
   },
   {
-    "name": "IBM Plex Sans 1.3.6",
-    "url": "https://github.com/IBM/plex/releases/download/%40ibm/plex-sans%401.3.6/ibm-plex-sans.zip",
+    "name": "IBM Plex Sans",
+    "version": "1.3.6",
+    "repository": "IBM/plex",
+    "tag": "@ibm/plex-sans@{version}",
+    "archive": "https://github.com/IBM/plex/releases/download/%40ibm/plex-sans%40{version}/ibm-plex-sans.zip",
     "files": [
       {
         "file": "IBMPlexSans-Regular.otf",
@@ -83,8 +92,11 @@
     ]
   },
   {
-    "name": "IBM Plex Serif 2.0.0",
-    "url": "https://github.com/IBM/plex/releases/download/%40ibm/plex-serif%402.0.0/ibm-plex-serif.zip",
+    "name": "IBM Plex Serif",
+    "version": "2.0.0",
+    "repository": "IBM/plex",
+    "tag": "@ibm/plex-serif@{version}",
+    "archive": "https://github.com/IBM/plex/releases/download/%40ibm/plex-serif%40{version}/ibm-plex-serif.zip",
     "files": [
       {
         "file": "IBMPlexSerif-Regular.otf",
@@ -109,8 +121,11 @@
     ]
   },
   {
-    "name": "IBM Plex Mono 2.5.0",
-    "url": "https://github.com/IBM/plex/releases/download/%40ibm/plex-mono%402.5.0/ibm-plex-mono.zip",
+    "name": "IBM Plex Mono",
+    "version": "2.5.0",
+    "repository": "IBM/plex",
+    "tag": "@ibm/plex-mono@{version}",
+    "archive": "https://github.com/IBM/plex/releases/download/%40ibm/plex-mono%40{version}/ibm-plex-mono.zip",
     "files": [
       {
         "file": "IBMPlexMono-Regular.otf",
@@ -135,8 +150,11 @@
     ]
   },
   {
-    "name": "Inter 4.1",
-    "url": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+    "name": "Inter",
+    "version": "4.1",
+    "repository": "rsms/inter",
+    "tag": "v{version}",
+    "archive": "https://github.com/rsms/inter/releases/download/v{version}/Inter-{version}.zip",
     "files": [
       {
         "file": "Inter-Regular.otf",
@@ -181,61 +199,53 @@
     ]
   },
   {
-    "name": "Noto Sans SC Regular 2.004",
-    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf",
+    "name": "Noto Sans CJK",
+    "version": "2.004",
+    "repository": "notofonts/noto-cjk",
+    "tag": "Sans{version}",
     "files": [
       {
         "file": "NotoSansSC-Regular.otf",
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/Sans{version}/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf",
         "sha256": "faa6c9df652116dde789d351359f3d7e5d2285a2b2a1f04a2d7244df706d5ea9"
-      }
-    ]
-  },
-  {
-    "name": "Noto Sans SC Bold 2.004",
-    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/SC/NotoSansSC-Bold.otf",
-    "files": [
+      },
       {
         "file": "NotoSansSC-Bold.otf",
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/Sans{version}/Sans/SubsetOTF/SC/NotoSansSC-Bold.otf",
         "sha256": "c6cb5a93abaa9edc8ee7463b7ebb7f42d618d40e6ed2f7a5371c97b0b64767c0"
-      }
-    ]
-  },
-  {
-    "name": "Noto Sans JP Regular 2.004",
-    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/JP/NotoSansJP-Regular.otf",
-    "files": [
+      },
       {
         "file": "NotoSansJP-Regular.otf",
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/Sans{version}/Sans/SubsetOTF/JP/NotoSansJP-Regular.otf",
         "sha256": "dff723ba59d57d136764a04b9b2d03205544f7cd785a711442d6d2d085ac5073"
-      }
-    ]
-  },
-  {
-    "name": "Noto Sans JP Bold 2.004",
-    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/JP/NotoSansJP-Bold.otf",
-    "files": [
+      },
       {
         "file": "NotoSansJP-Bold.otf",
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/Sans{version}/Sans/SubsetOTF/JP/NotoSansJP-Bold.otf",
         "sha256": "1b0edfb500b73a4fa8a4fcaae1bbbd403994e08e73e3e0da37e70d3853f42c5f"
       }
     ]
   },
   {
-    "name": "Noto Color Emoji 2.057",
-    "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/3f09871afd5de7289104b2feb6192f5c196af32a/2D/fonts/Noto-COLRv1.ttf",
+    "name": "Noto Color Emoji",
+    "version": "2026-09-24-unicode18_0",
+    "repository": "googlefonts/noto-emoji",
+    "tag": "v{version}",
     "files": [
       {
         "file": "NotoColorEmoji-Regular.ttf",
+        "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/v{version}/2D/fonts/Noto-COLRv1.ttf",
         "sha256": "b8e25ea68db82f9e4d0aee921f4420be2be39887bd5c893a2ad98710531f9d0c"
       }
     ]
   },
   {
-    "name": "Noto Emoji 3.002",
-    "url": "https://raw.githubusercontent.com/google/fonts/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/notoemoji/NotoEmoji%5Bwght%5D.ttf",
+    "name": "Noto Emoji",
+    "version": "3.002",
     "files": [
       {
         "file": "NotoEmoji-Regular.ttf",
+        "url": "https://raw.githubusercontent.com/google/fonts/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/notoemoji/NotoEmoji%5Bwght%5D.ttf",
         "sha256": "de6c18832938afc99caf132b39d6a30a19bac7f2e812e28db2535b4608d27551"
       }
     ]

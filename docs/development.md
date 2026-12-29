@@ -22,7 +22,7 @@ make test
 | `make samples` | Renders sample PDFs to `build/samples`, with Typst and LaTeX side by side in `compare/`, and the pictures in `docs/themes` |
 | `make scan` | Lists the contents of the image and its known vulnerabilities in `build/scan` |
 | `make clean` | Deletes `build` |
-| `python3 tools/check_updates.py` | Looks for new releases of Pandoc, Typst and Tectonic |
+| `python3 tools/update_pins.py "Typst"` | Completes an update of a font or program, see [updates](#updates) |
 
 For a single test: `python3 tests/cli.py build/druckreif --backend typst --filter unicode`.
 
@@ -52,10 +52,32 @@ The command line, the server and MCP all use this one path.
 ## Automatic checks
 
 - **Every pull request and every push to `main`:** GitHub Actions runs `make test` and `make docker-test` on Linux.
-- **Every week:** `make scan` fails if the image has a vulnerability that is not in `tools/accepted_findings.txt`. A second check fails if Pandoc, Typst or Tectonic have a new release.
-- **Dependabot** opens pull requests for Go modules, base images and GitHub actions.
+- **Every week:** `make scan` fails if the image has a vulnerability that is not in `tools/accepted_findings.txt`.
+- **Every week:** Renovate looks for new versions, see [updates](#updates).
 
-**Update Pandoc, Typst or Tectonic by hand:** change the version, addresses and checksums in `docker/tools.json` (Tectonic: `tests/tools.json`), the version in `cmd/druckreif/tools.go` and the guides, and for Typst also in `tools/scan.py`. Then run all tests and look at the samples.
+## Updates
+
+Renovate opens pull requests for new versions, a week after their release. Security updates of Go modules do not wait. The rules are in `renovate.json`. The issue "Dependency Dashboard" lists everything that Renovate found.
+
+| What | Where it is pinned |
+|---|---|
+| Fonts | `assets/fonts.json` |
+| Pandoc and Typst | `docker/tools.json` |
+| Tectonic | `tests/tools.json` |
+| Scanners | `tools/scan.py` |
+| Go modules, base images, GitHub actions | `go.mod`, `docker/Dockerfile`, `.github/workflows/` |
+
+For fonts and programs, Renovate only changes the `version`. Then `tools/update_pins.py` adds the checksums and writes the version into the program, the guides and the [third-party notices](../THIRD-PARTY-NOTICES.md).
+
+**Before you merge a font, Pandoc, Typst or Tectonic:** run `make samples` and look at the pages. Install the same version on your computer, because druckreif only accepts the pinned one.
+
+**Two pull requests are in conflict?** This is normal, because some of them change the same line. After you merge one, start the workflow "Renovate" by hand, and it builds the other one again.
+
+**Update one by hand:** change its `version` in the JSON file and run `python3 tools/update_pins.py "NAME"`.
+
+**Not updated by Renovate:** Noto Emoji, the black and white one. Its source has no releases. Look for changes in [google/fonts](https://github.com/google/fonts/commits/main/ofl/notoemoji) and change the version and the address by hand.
+
+**Set it up once:** create a fine-grained access token for this repository only, with write access to contents, pull requests, issues, commit statuses and workflows, and read access to Dependabot alerts. Save it as the secret `RENOVATE_TOKEN` of the GitHub project. When it expires, the workflow "Renovate" fails.
 
 ## Publish a release
 

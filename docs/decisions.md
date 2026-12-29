@@ -109,9 +109,12 @@ Measured in December 2026 on an Apple M4 Pro, for the command line only.
 
 ## Project
 
-### Dependabot instead of Renovate
+### Renovate instead of Dependabot
 
-- **Why:** it is built into GitHub and needs no extra app. Pandoc, Typst and Tectonic are updated by hand, because a new version can change the layout.
+- **Alternatives:** Dependabot, which we had first. It is built into GitHub, but does not know Pandoc, Typst, Tectonic, the fonts and the scanners.
+- **Why our own workflow:** a new version also needs new checksums, and the free Renovate app does not run scripts. The workflow may only run `tools/update_pins.py`.
+- **Price:** it needs an access token, because the one of GitHub Actions cannot change workflows.
+- **Rule:** nothing is merged automatically, because a new version can change the layout.
 
 ### A rebuilt git history
 

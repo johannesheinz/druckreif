@@ -11,8 +11,8 @@
 | IBM Plex Sans | 1.3.6 | [SIL OFL 1.1](licenses/IBMPlex-OFL.txt) |
 | IBM Plex Serif | 2.0.0 | [SIL OFL 1.1](licenses/IBMPlex-OFL.txt) |
 | Inter, Inter Display | 4.1 | [SIL OFL 1.1](licenses/Inter-OFL.txt) |
-| Noto Sans SC, Noto Sans JP | 2.004 | [SIL OFL 1.1](licenses/NotoSansCJK-OFL.txt) |
-| Noto Color Emoji | 2.057 | [SIL OFL 1.1](licenses/NotoColorEmoji-OFL.txt) |
+| Noto Sans CJK (Noto Sans SC, Noto Sans JP) | 2.004 | [SIL OFL 1.1](licenses/NotoSansCJK-OFL.txt) |
+| Noto Color Emoji | 2026-09-24-unicode18_0 | [SIL OFL 1.1](licenses/NotoColorEmoji-OFL.txt) |
 | Noto Emoji | 3.002 | [SIL OFL 1.1](licenses/NotoEmoji-OFL.txt) |
 | IBM Plex Mono | 2.5.0 | [SIL OFL 1.1](licenses/IBMPlex-OFL.txt) |
 

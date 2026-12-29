@@ -13,7 +13,7 @@ The image is built and tested locally. These items are open before anyone else c
 ## Should be done
 
 - [ ] **Regular scans.** GitHub Actions scans weekly. Decide who looks at a failed scan.
-- [ ] **Updates.** Dependabot proposes most of them. Decide who updates Pandoc and Typst, and how fast after a security fix.
+- [ ] **Updates.** Renovate proposes them. Create its [access token](development.md#updates), and decide who merges Pandoc and Typst, and how fast after a security fix.
 - [ ] **Real amd64 machine.** amd64 is only tested under emulation.
 - [ ] **Real Linux host.** Check file ownership and `--interactive` with `docker/druckreif` in a normal Linux terminal.
 
