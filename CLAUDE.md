@@ -1,9 +1,10 @@
 # druckreif
 
-Turns Markdown (a file or a ZIP) into print-quality PDFs. One Go program with a command line, an HTTP API and MCP servers. The folder is still called `mdprint`, the old name.
+Turns Markdown (a file or a ZIP) into print-quality PDFs. One Go program with a command line, an HTTP API and MCP servers.
 
 - `docs/specification.md`: the exact rules. Read it before changing behavior, and update it with every change.
 - `docs/development.md`: folders, commands, automatic checks, updates of pinned tools.
+- `docs/decisions.md`: why it is built this way. Read it before proposing something different, and add new decisions.
 - `CONTRIBUTING.md`: rules for tests, layout, errors, dependencies and commits. They apply here too.
 
 ## Commands
@@ -19,7 +20,6 @@ python3 tests/cli.py build/druckreif --backend typst --filter unicode    # singl
 ## Rules
 
 - `main` is always releasable. Work on a branch and merge through a pull request with passing checks.
-- Never run Homebrew installs. List the packages and the reasons, and the user installs them.
 - Never edit generated files by hand: `build/`, `docs/themes/*.png` (`make samples`), ZIP files in `tests/documents/` (`tests/build_documents.py`).
 - Passing tests do not prove a good layout. Look at the rendered pages.
 - LaTeX stays out of the Docker image and needs `--allow-latex` in `serve` and `mcp`, because Tectonic contains a vulnerable PNG library.

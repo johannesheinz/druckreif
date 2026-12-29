@@ -78,6 +78,5 @@ To try the packing on your computer: `make release-files VERSION=1.0.0`.
 
 - **A test document changed?** `python3 tests/build_documents.py` builds the ZIP files again.
 - **Tests pass, but does it look right?** Run `make samples` and look at the PDFs. Tests do not see a bad layout.
-- **The versions in Python, Rust, Kotlin and Elixir** and the language comparison are in git under the tag `five-languages`.
 
 Before the image is published, see the [release checklist](docker-release-checklist.md).

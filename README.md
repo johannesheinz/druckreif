@@ -26,6 +26,7 @@ build/druckreif tests/documents/valid/one-pager.md    # writes one-pager.pdf nex
 | Change how the PDF looks | [Themes](docs/themes.md) |
 | Report a problem or contribute | [Contributing](CONTRIBUTING.md) |
 | Work on the code | [Development](docs/development.md) |
+| Understand why it works this way | [Decisions](docs/decisions.md) |
 
 New here? Start with the command line. All guides use the same program, so the options and results are the same everywhere.
 
