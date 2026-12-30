@@ -1,6 +1,7 @@
 """Completes an update after the version of a font or program was changed in its JSON file. Renovate runs this.
 
 python3 tools/update_pins.py "Typst"    # new checksums, and the new version in the program and the guides
+python3 tools/update_pins.py "OSV Scanner"    # new checksum of its image in tools/scan.py
 python3 tools/update_pins.py --check    # only checks that the same versions are named everywhere
 """
 import hashlib
@@ -20,16 +21,19 @@ PIN_FILES = ["assets/fonts.json", "docker/tools.json", "tests/tools.json"]
 NOTICES = "THIRD-PARTY-NOTICES.md"
 GUIDES = ["README.md", NOTICES, "docs/command-line.md", "docs/development.md"]
 PROGRAM = "cmd/druckreif/tools.go"
+SCAN = "tools/scan.py"
+OSV_IMAGE = re.compile(r'(?<="ghcr\.io/)(google/osv-scanner):(v[\d.]+)@sha256:[0-9a-f]{64}')
+MULTI_PLATFORM_IMAGE = "application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json"
 
 
 def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-def download(url):
+def download(url, **headers):
     print("downloading", url, flush=True)
     try:
-        with urllib.request.urlopen(url, timeout=300) as response:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=300) as response:
             return response.read()
     except urllib.error.HTTPError as error:
         sys.exit(f"{url} answers with status {error.code}. Compare the address with the files of the release.")
@@ -70,6 +74,14 @@ def update_font(source):
             if member not in archive.namelist():
                 sys.exit(f"{source['name']} {version} does not contain {member}")
             font["sha256"] = checksum(archive.read(member))
+
+
+def update_osv_scanner():
+    text = read(SCAN)
+    repository, tag = OSV_IMAGE.search(text).groups()
+    token = json.loads(download(f"https://ghcr.io/token?scope=repository:{repository}:pull"))["token"]
+    image = download(f"https://ghcr.io/v2/{repository}/manifests/{tag}", Authorization=f"Bearer {token}", Accept=MULTI_PLATFORM_IMAGE)
+    (ROOT / SCAN).write_text(OSV_IMAGE.sub(f"{repository}:{tag}@sha256:{checksum(image)}", text), encoding="utf-8")
 
 
 def mentions(pin):
@@ -125,6 +137,8 @@ def main():
     lists = {path: json.loads(read(path)) for path in PIN_FILES}
     if sys.argv[1] == "--check":
         check(lists)
+    elif sys.argv[1] == "OSV Scanner":
+        update_osv_scanner()
     else:
         update(lists, sys.argv[1])
 

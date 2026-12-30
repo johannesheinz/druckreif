@@ -57,7 +57,7 @@ The command line, the server and MCP all use this one path.
 
 ## Updates
 
-Renovate opens pull requests for new versions, a week after their release. Security updates of Go modules do not wait. The rules are in `renovate.json`. The issue "Dependency Dashboard" lists everything that Renovate found.
+Renovate opens pull requests for new versions, a week after their release. Security updates of Go modules do not wait. The rules are in `renovate.json`. While updates are waiting, the issue "Dependency Dashboard" is open and lists everything that Renovate found.
 
 | What | Where it is pinned |
 |---|---|
@@ -67,7 +67,7 @@ Renovate opens pull requests for new versions, a week after their release. Secur
 | Scanners | `tools/scan.py` |
 | Go modules, base images, GitHub actions | `go.mod`, `docker/Dockerfile`, `.github/workflows/` |
 
-For fonts and programs, Renovate only changes the `version`. Then `tools/update_pins.py` adds the checksums and writes the version into the program, the guides and the [third-party notices](../THIRD-PARTY-NOTICES.md).
+For fonts, programs and OSV-Scanner, Renovate only changes the version. Then `tools/update_pins.py` adds the checksums and writes the version into the program, the guides and the [third-party notices](../THIRD-PARTY-NOTICES.md).
 
 **Before you merge a font, Pandoc, Typst or Tectonic:** run `make samples` and look at the pages. Install the same version on your computer, because druckreif only accepts the pinned one.
 
@@ -77,7 +77,12 @@ For fonts and programs, Renovate only changes the `version`. Then `tools/update_
 
 **Not updated by Renovate:** Noto Emoji, the black and white one. Its source has no releases. Look for changes in [google/fonts](https://github.com/google/fonts/commits/main/ofl/notoemoji) and change the version and the address by hand.
 
-**Set it up once:** create a fine-grained access token for this repository only, with write access to contents, pull requests, issues, commit statuses and workflows, and read access to Dependabot alerts. Save it as the secret `RENOVATE_TOKEN` of the GitHub project. When it expires, the workflow "Renovate" fails.
+**Set it up once:** Renovate works as your own GitHub App, so its pull requests come from a bot that cannot get around the protection of `main`.
+
+1. [Create a GitHub App](https://github.com/settings/apps/new) without a webhook, that can only be installed on your account.
+2. Give it write access to contents, pull requests, issues, commit statuses and workflows, and read access to checks and Dependabot alerts.
+3. Install it on this repository only.
+4. Save its client ID as the variable `RENOVATE_APP_CLIENT_ID` of the GitHub project, and a private key as the secret `RENOVATE_APP_PRIVATE_KEY`.
 
 ## Publish a release
 
@@ -92,7 +97,7 @@ GitHub Actions then runs all tests and the scan, and only if they pass, it publi
 - the list of contents (SBOM) of the image, and the source of Pandoc, which its license requires
 - signatures. Check a download with `gh attestation verify FILE --repo OWNER/REPOSITORY`
 
-If a step fails, the release stays a hidden draft. Delete the draft and fix the problem. If the image was not published yet, you can use the version again, otherwise take the next one.
+If a step fails, the release stays a hidden draft. Delete the draft. If nothing in the project has to change, run the workflow again. Otherwise fix the problem and take the next version, because version tags are protected and cannot be moved.
 
 To try the packing on your computer: `make release-files VERSION=1.0.0`.
 

@@ -121,7 +121,8 @@ Measured in December 2026 on an Apple M4 Pro, for the command line only.
 
 - **Alternatives:** Dependabot, which we had first. It is built into GitHub, but does not know Pandoc, Typst, Tectonic, the fonts and the scanners.
 - **Why our own workflow:** a new version also needs new checksums, and the free Renovate app does not run scripts. The workflow may only run `tools/update_pins.py`.
-- **Price:** it needs an access token, because the one of GitHub Actions cannot change workflows.
+- **Why our own GitHub App:** the token of GitHub Actions cannot change workflows, and a personal token could push to `main` without a pull request, like its owner. The app cannot, and its token only works for an hour.
+- **Price:** the app has to be created once, and its private key is a secret of the GitHub project.
 - **Rule:** nothing is merged automatically, because a new version can change the layout.
 
 ### A rebuilt git history
