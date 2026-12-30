@@ -86,7 +86,7 @@ $endif$
 
 \usepackage{fancyhdr}
 \newcommand{\runningtitle}{$if(title)$$title$$endif$}
-\newcommand{\headfootstyle}{\headingfont\footnotesize\color{muted}}
+\newcommand{\headfootstyle}{\renewcommand{\pandocfootnotemark}[1]{}\headingfont\footnotesize\color{muted}}
 \renewcommand{\sectionmark}[1]{\markboth{#1}{#1}}
 \renewcommand{\subsectionmark}[1]{}
 \setlength{\headheight}{16pt}
@@ -160,6 +160,9 @@ $highlighting-macros$
 \usepackage[unicode,hidelinks]{hyperref}
 \hypersetup{colorlinks=true,allcolors=linkcolor$if(title)$,pdftitle={$title-meta$}$elseif(pdftitle)$,pdftitle={$pdftitle$}$endif$$if(author-meta)$,pdfauthor={$author-meta$}$endif$$if(lang)$,pdflang={$lang$}$endif$}
 \urlstyle{same}
+$if(code-in-notes)$
+\VerbatimFootnotes
+$endif$
 
 \begin{document}
 \thispagestyle{plain}
@@ -184,7 +187,7 @@ $if(theme.titleBlock.separatePage)$\clearpage$else$\vspace{0.6em}$endif$
 $endif$
 $if(toc)$
 \setcounter{tocdepth}{3}
-{\hypersetup{linkcolor=textcolor}\tableofcontents}
+{\hypersetup{linkcolor=textcolor}\renewcommand{\pandocfootnotemark}[1]{}\tableofcontents}
 $if(theme.headings.level1StartsPage)$\clearpage$else$\vspace{1.5em}$endif$
 $endif$
 

@@ -88,6 +88,9 @@ Pandoc reader: `gfm+attributes+implicit_figures+smart`.
 -   The language of a code block may contain letters, digits and `_+#.-`.
     Any other language is ignored, and the code is printed without
     highlighting.
+-   Footnotes may contain several paragraphs and code, also in headings,
+    tables, links and alerts. LaTeX prints the mark of a footnote in struck
+    text after that text.
 -   Images in the metadata are rejected.
 -   `implicit_figures` turns an image alone in a paragraph into a figure
     with a caption.

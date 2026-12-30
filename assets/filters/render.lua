@@ -150,7 +150,7 @@ local function CodeBlock(e)
     -- Tectonic's fvextra cannot break long words inside highlighted tokens, and emoji need a font switch,
     -- so such blocks are not highlighted.
     local function escape(run)
-      return (run:gsub('[\\{}]', { ['\\'] = '\\textbackslash{}', ['{'] = '\\{', ['}'] = '\\}' }))
+      return (run:gsub('[\\{}^]', { ['\\'] = '\\textbackslash{}', ['{'] = '\\{', ['}'] = '\\}', ['^'] = '\\textasciicircum{}' }))
     end
     return raw('\\begin{Shaded}\n\\begin{Highlighting}[]\n' .. with_emoji_font(e.text, escape) .. '\n\\end{Highlighting}\n\\end{Shaded}')
   end
@@ -224,6 +224,56 @@ local function keep_headings_with_tables(blocks)
   return out
 end
 
+-- The setting makes every footnote a little taller, so only documents that need it get it.
+local function mark_code_in_notes(doc)
+  doc:walk({ Note = function(note)
+    note:walk({ CodeBlock = function() doc.meta['code-in-notes'] = true end })
+  end })
+  return doc
+end
+
+-- LaTeX cannot strike through a footnote mark, so it follows after the struck text.
+local function Strikeout(e)
+  if typst then return nil end
+  local out = pandoc.List()
+  out:insert(e:walk({ Note = function(note) out:insert(note) return {} end }))
+  if #out == 1 then return nil end
+  out:insert(1, out:remove())
+  return out
+end
+
+local moved_count = 0
+
+local function is_short(note)
+  return #note.content == 1 and (note.content[1].t == 'Para' or note.content[1].t == 'Plain')
+end
+
+-- LaTeX cannot read several paragraphs or code in a footnote inside a heading, a link or an alert,
+-- so only the mark stays there, and the text follows after the block.
+local function move_long_notes(blocks)
+  if typst then return nil end
+  local out = pandoc.List()
+  for _, block in ipairs(blocks) do
+    local texts = pandoc.List()
+    local function leave_marks(e)
+      return e:walk({ Note = function(note)
+        if is_short(note) then return nil end
+        moved_count = moved_count + 1
+        local text, start = pandoc.List(note.content), '\\pandocfootnotetext{moved' .. moved_count .. '}{'
+        if text[1].t == 'Para' then text[1].content:insert(1, pandoc.RawInline('latex', start)) else text:insert(1, raw(start)) end
+        text:insert(raw('}'))
+        texts:extend(text)
+        return pandoc.RawInline('latex', '\\pandocfootnotemark{moved' .. moved_count .. '}')
+      end })
+    end
+    if block.t == 'Header' or (block.t == 'Div' and ALERTS[block.classes[1]]) then block = leave_marks(block)
+    elseif block.t == 'Para' or block.t == 'Plain' or block.t == 'Table' then block = block:walk({ Link = leave_marks }) end
+    out:insert(block)
+    out:extend(texts)
+  end
+  return out
+end
+
 local function is_check(item)
   local first = item[1] and item[1].content and item[1].content[1]
   return first and first.t == 'Str' and (first.text == '☐' or first.text == '☒')
@@ -266,5 +316,5 @@ local function Quoted(e)
   return out
 end
 
-return { { Blocks = keep_headings_with_tables }, { Pandoc = clean_pdf_title }, { Pandoc = mark_cjk }, { Meta = Meta }, { Quoted = Quoted },
+return { { Pandoc = mark_code_in_notes }, { Strikeout = Strikeout }, { Blocks = keep_headings_with_tables }, { traverse = 'topdown', Blocks = move_long_notes }, { Pandoc = clean_pdf_title }, { Pandoc = mark_cjk }, { Meta = Meta }, { Quoted = Quoted },
   { Div = Div, Code = Code, CodeBlock = CodeBlock, Table = Table, BulletList = BulletList }, { Str = Str } }
