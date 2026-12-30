@@ -8,19 +8,23 @@ Turns Markdown into print-quality PDFs, on your own computer or your own server.
 
 ## Quick start
 
-You need [Go](https://go.dev), Python 3, Pandoc 3.15 and Typst 0.15.1. On a Mac: `brew install go pandoc typst`.
+You only need Docker, on macOS or Linux:
 
 ```bash
-make setup                                            # once: downloads 40 MB of fonts, builds and checks everything
-build/druckreif tests/documents/valid/one-pager.md    # writes one-pager.pdf next to it
+git clone https://github.com/johannesheinz/druckreif.git && cd druckreif
+docker pull ghcr.io/johannesheinz/druckreif
+export DRUCKREIF_IMAGE=ghcr.io/johannesheinz/druckreif
+docker/druckreif tests/documents/valid/one-pager.md    # writes one-pager.pdf next to it
 ```
+
+Without Docker, or on Windows: [download the program](docs/command-line.md#setup).
 
 ## What do you want to do?
 
 | I want to... | Guide |
 |---|---|
 | Turn a file into a PDF on my computer | [Command line](docs/command-line.md) |
-| Do that without installing anything but Docker | [Docker](docs/docker.md) |
+| Do that with nothing but Docker | [Docker](docs/docker.md) |
 | Let my AI assistant create PDFs | [AI assistants](docs/ai-assistants.md) |
 | Create PDFs from another program, or run a server for my team | [Server](docs/server.md) |
 | Change how the PDF looks | [Themes](docs/themes.md) |
@@ -28,11 +32,9 @@ build/druckreif tests/documents/valid/one-pager.md    # writes one-pager.pdf nex
 | Work on the code | [Development](docs/development.md) |
 | Understand why it works this way | [Decisions](docs/decisions.md) |
 
-New here? Start with the command line. All guides use the same program, so the options and results are the same everywhere.
-
 ## How it works
 
-Three programs work together. **druckreif** is in charge: it checks your document and calls the other two. **Pandoc** understands Markdown and translates it. **Typst** draws the pages. The arrows show the files that are passed on.
+**druckreif** is in charge: it checks your document and calls the other programs. **Pandoc** reads the Markdown and applies the design. **Typst** draws the pages. The arrows show the files that are passed on.
 
 ```mermaid
 flowchart TD
@@ -67,15 +69,9 @@ flowchart TD
     classDef file fill:#FFFFFF,stroke:#8A93A6,color:#1C2330
 ```
 
-1. **druckreif** unpacks a ZIP safely and checks the theme.
-2. **Pandoc** reads the Markdown. HTML and other unsafe content is rejected here.
-3. **druckreif** adds missing details, such as the language, and checks and copies the images.
-4. **Pandoc** combines the text with the template and the theme, and writes it in the language of the next program.
-5. **Typst** turns that into the PDF, with the fonts included.
+The dashed path is optional: with `--backend latex`, **Tectonic** draws the pages instead of Typst. Use it only with documents you trust, see [LaTeX](docs/command-line.md#latex).
 
-**The dashed path is optional:** with `--backend latex`, **Tectonic**, a compact LaTeX program, takes the place of Typst. Use it only with documents and images you trust, see [LaTeX](docs/command-line.md#latex). It is not in the Docker image.
-
-The files between the steps are in a temporary folder on your computer, which is deleted at the end. The command line, the server and AI assistants all use this same path.
+The files between the steps are in a temporary folder, which is deleted at the end. The command line, the server and AI assistants all use this same path.
 
 ## Good to know
 

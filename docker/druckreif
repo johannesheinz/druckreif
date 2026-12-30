@@ -19,7 +19,7 @@ else
     mount="type=tmpfs,target=/home"
 fi
 
-# --pull=never: the image is only built locally, so a downloaded one would come from someone else.
+# --pull=never: Docker would otherwise look for a missing "druckreif" on Docker Hub, where it could belong to anyone.
 exec docker run --rm --interactive $terminal --pull=never \
     --user "$(id -u):$(id -g)" \
     --network none --read-only --cap-drop ALL --security-opt no-new-privileges \

@@ -6,7 +6,7 @@
 
 You need Pandoc 3.15 and Typst 0.15.1. On a Mac: `brew install pandoc typst`. Then choose one way:
 
-**Download it** from the releases page of the project on GitHub. There is one archive each for macOS and Linux, for `arm64` (Apple chips) and `amd64` (Intel and AMD). For Windows, see [below](#windows).
+**Download it** from the [releases](https://github.com/johannesheinz/druckreif/releases). There is one archive each for macOS and Linux, for `arm64` (Apple chips) and `amd64` (Intel and AMD). For Windows, see [below](#windows).
 
 ```bash
 tar -xzf druckreif-*.tar.gz && cd druckreif-*/
@@ -23,7 +23,7 @@ export PATH="$PWD/build:$PATH"
 
 ## Windows
 
-Unpack the Windows ZIP of druckreif, for example to `C:\Tools\druckreif`. Then, in PowerShell:
+Unpack the Windows ZIP from the [releases](https://github.com/johannesheinz/druckreif/releases), for example to `C:\Tools\druckreif`. Then, in PowerShell:
 
 ```powershell
 winget install --exact --id JohnMacFarlane.Pandoc --version 3.15
