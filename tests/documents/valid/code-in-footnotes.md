@@ -9,7 +9,11 @@ A note with code[^a], one without a language[^b], a long one[^c] and one with an
 | 1 | 2 |
 
 > [!NOTE]
-> An alert with a note[^g].
+> An alert with a note[^g] and ~~a struck one[^h]~~.
+
+| [A link with a note[^i]](https://example.org) | B |
+|---|---|
+| 1 | 2 |
 
 [^a]: Before the code:
 
@@ -64,4 +68,10 @@ A note with code[^a], one without a language[^b], a long one[^c] and one with an
 
     ```sql
     SELECT seventh_block;
+    ```
+[^h]: Short.
+[^i]: In a link:
+
+    ```text
+    eighth_block ^^5cthe^^5cnumexpr 46660+2^^5crelax 🎉
     ```

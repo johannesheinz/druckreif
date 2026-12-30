@@ -150,7 +150,7 @@ local function CodeBlock(e)
     -- Tectonic's fvextra cannot break long words inside highlighted tokens, and emoji need a font switch,
     -- so such blocks are not highlighted.
     local function escape(run)
-      return (run:gsub('[\\{}]', { ['\\'] = '\\textbackslash{}', ['{'] = '\\{', ['}'] = '\\}' }))
+      return (run:gsub('[\\{}^]', { ['\\'] = '\\textbackslash{}', ['{'] = '\\{', ['}'] = '\\}', ['^'] = '\\textasciicircum{}' }))
     end
     return raw('\\begin{Shaded}\n\\begin{Highlighting}[]\n' .. with_emoji_font(e.text, escape) .. '\n\\end{Highlighting}\n\\end{Shaded}')
   end
@@ -232,6 +232,16 @@ local function mark_code_in_notes(doc)
   return doc
 end
 
+-- LaTeX cannot strike through a footnote mark, so it follows after the struck text.
+local function Strikeout(e)
+  if typst then return nil end
+  local out = pandoc.List()
+  out:insert(e:walk({ Note = function(note) out:insert(note) return {} end }))
+  if #out == 1 then return nil end
+  out:insert(1, out:remove())
+  return out
+end
+
 local moved_count = 0
 
 local function is_short(note)
@@ -257,7 +267,7 @@ local function move_long_notes(blocks)
       end })
     end
     if block.t == 'Header' or (block.t == 'Div' and ALERTS[block.classes[1]]) then block = leave_marks(block)
-    elseif block.t == 'Para' or block.t == 'Plain' then block = block:walk({ Link = leave_marks }) end
+    elseif block.t == 'Para' or block.t == 'Plain' or block.t == 'Table' then block = block:walk({ Link = leave_marks }) end
     out:insert(block)
     out:extend(texts)
   end
@@ -306,5 +316,5 @@ local function Quoted(e)
   return out
 end
 
-return { { Pandoc = mark_code_in_notes }, { Blocks = keep_headings_with_tables }, { traverse = 'topdown', Blocks = move_long_notes }, { Pandoc = clean_pdf_title }, { Pandoc = mark_cjk }, { Meta = Meta }, { Quoted = Quoted },
+return { { Pandoc = mark_code_in_notes }, { Strikeout = Strikeout }, { Blocks = keep_headings_with_tables }, { traverse = 'topdown', Blocks = move_long_notes }, { Pandoc = clean_pdf_title }, { Pandoc = mark_cjk }, { Meta = Meta }, { Quoted = Quoted },
   { Div = Div, Code = Code, CodeBlock = CodeBlock, Table = Table, BulletList = BulletList }, { Str = Str } }
