@@ -65,9 +65,6 @@ func renderWith(ctx context.Context, assets string, o options, allowDownloads bo
 	if err := checkFonts(assets); err != nil {
 		return err
 	}
-	if err := os.Symlink(filepath.Join(assets, "fonts"), filepath.Join(jobDir, "fonts")); err != nil {
-		return failf(exitRender, "cannot link the fonts: %w", err)
-	}
 	pdf, err := typeset(ctx, assets, jobDir, doc, variables, o, allowDownloads)
 	if err != nil {
 		return err
@@ -177,7 +174,7 @@ func typeset(ctx context.Context, assets, jobDir string, doc document, variables
 		return "", failf(exitRender, "cannot write the document: %w", err)
 	}
 	main := "main." + extension
-	output, err := runTool(ctx, jobDir, "pandoc", "--from", "json", "--to", format, "--defaults", "defaults.yaml",
+	output, err := runTool(ctx, jobDir, "pandoc", "--eol", "lf", "--from", "json", "--to", format, "--defaults", "defaults.yaml",
 		"--lua-filter", filepath.Join(assets, "filters", "render.lua"), "--syntax-highlighting", highlighting,
 		"--template", filepath.Join(assets, "templates", "druckreif."+extension), "--output", main, "document.json")
 	if err != nil {
@@ -185,8 +182,12 @@ func typeset(ctx context.Context, assets, jobDir string, doc document, variables
 	}
 	pdf := filepath.Join(jobDir, "main.pdf")
 	if o.backend == "typst" {
-		output, err = runTool(ctx, jobDir, "typst", "compile", "--root", ".", "--font-path", "fonts", "--ignore-system-fonts", main, "main.pdf")
+		output, err = runTool(ctx, jobDir, "typst", "compile", "--root", ".", "--font-path", filepath.Join(assets, "fonts"), "--ignore-system-fonts", main, "main.pdf")
 		return pdf, toolFailure("typst", output, err)
+	}
+	// The LaTeX template only knows fonts below the document.
+	if err := os.Symlink(filepath.Join(assets, "fonts"), filepath.Join(jobDir, "fonts")); err != nil {
+		return "", failf(exitRender, "cannot link the fonts: %w", err)
 	}
 	args := []string{"-X", "compile", "--untrusted"}
 	if !allowDownloads {

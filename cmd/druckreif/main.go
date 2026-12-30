@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"runtime"
 	"syscall"
 )
 
@@ -66,6 +67,9 @@ func run(ctx context.Context, args []string) error {
 			}
 			return doctor(ctx, assets, backend)
 		case "serve":
+			if runtime.GOOS == "windows" {
+				return failf(exitUsage, "the server is not available on Windows, run it with Docker or WSL")
+			}
 			return serve(ctx, assets, args[1:])
 		case "mcp":
 			return serveLocalMCP(ctx, assets, args[1:])

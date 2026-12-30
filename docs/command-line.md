@@ -6,7 +6,7 @@
 
 You need Pandoc 3.15 and Typst 0.15.1. On a Mac: `brew install pandoc typst`. Then choose one way:
 
-**Download it** from the releases page of the project on GitHub. There is one archive each for macOS and Linux, for `arm64` (Apple chips) and `amd64` (Intel and AMD). On Windows, use the Linux version in WSL.
+**Download it** from the releases page of the project on GitHub. There is one archive each for macOS and Linux, for `arm64` (Apple chips) and `amd64` (Intel and AMD). For Windows, see [below](#windows).
 
 ```bash
 tar -xzf druckreif-*.tar.gz && cd druckreif-*/
@@ -20,6 +20,24 @@ druckreif doctor --backend typst
 make setup
 export PATH="$PWD/build:$PATH"
 ```
+
+## Windows
+
+Unpack the Windows ZIP of druckreif, for example to `C:\Tools\druckreif`. Then, in PowerShell:
+
+```powershell
+winget install --exact --id JohnMacFarlane.Pandoc --version 3.15
+winget install --exact --id Typst.Typst --version 0.15.1
+# Open a new window, so that Windows finds both programs. Then:
+$env:Path = "C:\Tools\druckreif;$env:Path"    # for this window only
+druckreif doctor
+druckreif notes.md
+```
+
+The command line and the [local AI assistant](ai-assistants.md#local) work as on the other systems, with two differences:
+
+- **No LaTeX and no server.** For these, use the Linux version in WSL. The server also runs with [Docker](docker.md).
+- The settings file is `%USERPROFILE%\.config\druckreif\config.json`.
 
 ## Examples
 
@@ -83,6 +101,7 @@ druckreif notes.md --backend latex
 | `image not found` | The path starts at the folder of the document |
 | `pandoc must be version ...` | `druckreif doctor` checks for the tested versions. Others may work on the command line, but the result can differ |
 | `cannot find the assets folder` | The program was moved out of its folder. Set `DRUCKREIF_HOME` to that folder |
+| Windows warns about an unknown publisher | The program is not signed. If you trust the download, choose "More info" and "Run anyway" |
 | macOS says that it cannot check the program | The program is not registered with Apple. If you trust the download, run `xattr -dr com.apple.quarantine .` in its folder |
 
 Every kind of error has its own [exit code](specification.md#exit-codes) for scripts.

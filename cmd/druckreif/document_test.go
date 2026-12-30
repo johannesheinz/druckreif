@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -35,10 +36,14 @@ func TestAnImageIsCopiedOnceForAllSpellingsOfItsPath(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := os.Symlink("a.png", filepath.Join(root, "images", "link.png")); err != nil {
-		t.Fatal(err)
+	spellings := []string{"images/a.png", "./images/a.png", "images//a.png", "images/../images/a.png", "images/%61.png"}
+	// Windows only lets some users create links.
+	if runtime.GOOS != "windows" {
+		if err := os.Symlink("a.png", filepath.Join(root, "images", "link.png")); err != nil {
+			t.Fatal(err)
+		}
+		spellings = append(spellings, "images/link.png")
 	}
-	spellings := []string{"images/a.png", "./images/a.png", "images//a.png", "images/../images/a.png", "images/%61.png", "images/link.png"}
 	if _, err := os.Stat(filepath.Join(root, "images", "A.PNG")); err == nil {
 		spellings = append(spellings, "images/A.PNG", "IMAGES/a.png")
 	}

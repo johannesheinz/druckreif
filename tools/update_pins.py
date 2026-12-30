@@ -80,6 +80,8 @@ def mentions(pin):
         return
     repository, tag = pin["repository"], pin["tag"].format(version=version)
     yield GUIDES, rf"\b{name} \d+(\.\d+)+", f"{name} {version}"
+    if "windows-amd64" in pin["archives"]:
+        yield ["docs/command-line.md"], rf"(winget install .*\.{name} --version) \S+", rf"\g<1> {version}"
     yield [NOTICES], rf"\[{repository}, tag [^]]+\]\([^)]+\)", f"[{repository}, tag {tag}](https://github.com/{repository}/tree/{quote(tag)})"
     yield [PROGRAM], rf'\{{"{name.lower()}", "[^"]+"', f'{{"{name.lower()}", "{version}"'
 

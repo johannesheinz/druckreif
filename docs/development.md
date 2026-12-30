@@ -51,7 +51,7 @@ The command line, the server and MCP all use this one path.
 
 ## Automatic checks
 
-- **Every pull request and every push to `main`:** GitHub Actions runs `make test` and `make docker-test` on Linux.
+- **Every pull request and every push to `main`:** GitHub Actions runs `make test` and `make docker-test` on Linux. On Windows, it runs the Go tests, all documents with Typst, and the local MCP server.
 - **Every week:** `make scan` fails if the image has a vulnerability that is not in `tools/accepted_findings.txt`.
 - **Every week:** Renovate looks for new versions, see [updates](#updates).
 
@@ -87,7 +87,7 @@ For fonts and programs, Renovate only changes the `version`. Then `tools/update_
 
 GitHub Actions then runs all tests and the scan, and only if they pass, it publishes:
 
-- the program for macOS and Linux, each for arm64 and amd64, with checksums
+- the program for macOS and Linux, each for arm64 and amd64, and for Windows on amd64, with checksums
 - the image `ghcr.io/OWNER/druckreif` for arm64 and amd64, with the version and as `latest`
 - the list of contents (SBOM) of the image, and the source of Pandoc, which its license requires
 - signatures. Check a download with `gh attestation verify FILE --repo OWNER/REPOSITORY`
@@ -95,6 +95,10 @@ GitHub Actions then runs all tests and the scan, and only if they pass, it publi
 If a step fails, the release stays a hidden draft. Delete the draft and fix the problem. If the image was not published yet, you can use the version again, otherwise take the next one.
 
 To try the packing on your computer: `make release-files VERSION=1.0.0`.
+
+## Windows
+
+Code that differs is in `process_unix.go` and `process_windows.go`. After a change there, check on any computer that it still compiles: `GOOS=windows go vet ./...`. Only GitHub Actions runs the Windows tests.
 
 ## Common problems
 

@@ -191,6 +191,10 @@ func inside(folder, path string) (string, error) {
 	if !filepath.IsAbs(path) {
 		path = filepath.Join(folder, path)
 	}
+	// Even looking at a Windows path such as \\server\share would log in to that server.
+	if !strings.EqualFold(filepath.VolumeName(path), filepath.VolumeName(folder)) {
+		return "", failf(exitInput, "not found in %s: %q", folder, path)
+	}
 	resolved, err := filepath.EvalSymlinks(path)
 	if err != nil {
 		// The same answer for both cases, so that nobody can test which files exist outside.

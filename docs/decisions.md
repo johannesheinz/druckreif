@@ -91,6 +91,14 @@ Measured in December 2026 on an Apple M4 Pro, for the command line only.
 - **Rule:** druckreif only deletes files that it created itself in the same run, never by name or age.
 - **Why:** a folder with a similar name could belong to another program, or to a second druckreif that is still working. **Price:** if the program is killed hard, its folder stays behind.
 
+## Systems
+
+### Windows with Typst only, and without the server
+
+- **Alternatives:** only WSL, or everything as on the other systems.
+- **Why:** the command line and local MCP are what people use on their own computer. Tectonic and the server were never tested on Windows. Both work there with WSL, and the server also with Docker.
+- **Price:** ending a tool with all its children needs its own code on Windows, and only GitHub Actions runs all its tests.
+
 ## Servers
 
 ### Links that expire

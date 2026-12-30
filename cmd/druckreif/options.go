@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 )
@@ -36,6 +37,9 @@ func (o options) notice(text string) {
 func (o options) validate() error {
 	if o.backend != "typst" && o.backend != "latex" {
 		return failf(exitUsage, "backend must be typst or latex")
+	}
+	if o.backend == "latex" && !latexAvailable {
+		return errNoLatex
 	}
 	if o.lang != "" && !languageTag.MatchString(o.lang) {
 		return failf(exitUsage, "lang is not a valid language tag: %q", o.lang)
@@ -88,6 +92,11 @@ func parseOptions(args []string) (options, error) {
 	return o, o.loadConfig()
 }
 
+// latexAvailable is false on Windows, where Tectonic has never been tested.
+const latexAvailable = runtime.GOOS != "windows"
+
+var errNoLatex = failf(exitUsage, "LaTeX is not available on Windows, use Typst")
+
 const usage = "usage: druckreif INPUT.md|INPUT.zip [--output FILE.pdf] [--backend typst|latex] [--theme NAME|FILE.json] " +
 	"[--title T] [--author A] [--lang L] [--date D] [--toc] [--interactive] [--force]\n       druckreif doctor [--backend typst|latex]\n" +
 	"       druckreif serve [--listen HOST:PORT] [--parallel N] [--keep-seconds N] [--public-url URL] [--allow-latex]\n" +
@@ -107,6 +116,12 @@ func parseDoctorOptions(args []string) (string, error) {
 	}
 	if flags.NFlag() > 0 && *backend != "typst" && *backend != "latex" {
 		return "", failf(exitUsage, "--backend must be typst or latex")
+	}
+	if !latexAvailable {
+		if *backend == "latex" {
+			return "", errNoLatex
+		}
+		return "typst", nil
 	}
 	return *backend, nil
 }
