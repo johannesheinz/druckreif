@@ -11,16 +11,18 @@
 
 The assistant can read and write files in **one folder** that you choose.
 
-**Setup:** install the [command line](command-line.md) first. Then, in the project folder:
+**Setup:** install the [command line](command-line.md) first. Then, in the same terminal:
 
 ```bash
-claude mcp add druckreif -- "$PWD/build/druckreif" mcp --folder "$HOME/Documents"
+claude mcp add druckreif -- "$(command -v druckreif)" mcp --folder "$HOME/Documents"
 ```
+
+On Windows, write the full path instead, such as `C:\Tools\druckreif\druckreif.exe`.
 
 With [Docker](docker.md) instead, the folder is the one in which the assistant starts:
 
 ```bash
-claude mcp add druckreif -- "$PWD/docker/druckreif" mcp
+claude mcp add druckreif --env DRUCKREIF_IMAGE=ghcr.io/johannesheinz/druckreif -- "$(command -v druckreif)" mcp
 ```
 
 **Example:** ask "Render notes.md as a PDF with the technical theme."

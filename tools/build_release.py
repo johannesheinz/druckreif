@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "build" / "release"
 PLATFORMS = [("darwin", "arm64"), ("darwin", "amd64"), ("linux", "arm64"), ("linux", "amd64"), ("windows", "amd64")]
-INCLUDED = ["assets", "licenses", "docs", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md"]
+INCLUDED = ["assets", "licenses", "docs", "README.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE", "THIRD-PARTY-NOTICES.md"]
 
 
 def reproducible(entry):

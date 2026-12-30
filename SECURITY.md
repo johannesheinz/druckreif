@@ -1,6 +1,6 @@
 # Security
 
-**Please do not report security problems in a public issue.** Use **Security > Report a vulnerability** on the GitHub page of this project. Only the maintainers can see the report.
+**Please do not report security problems in a public issue.** [Report them privately](https://github.com/johannesheinz/druckreif/security/advisories/new) instead. Only the maintainers can see the report.
 
 Helpful are: the document or request that causes the problem, what an attacker could do with it, and how you use druckreif (command line, Docker, server).
 

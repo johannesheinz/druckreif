@@ -19,10 +19,9 @@ curl -F document=@notes.md http://127.0.0.1:8080/v1/render --fail-with-body -o n
 
 ## With Docker
 
-In the project folder:
+Do the [Docker setup](docker.md#setup) first. Then, in the project folder:
 
 ```bash
-make docker
 export DRUCKREIF_TOKEN=$(openssl rand -hex 32)    # the access token, keep it secret
 docker compose --file docker/compose.yaml up --detach
 curl -H "Authorization: Bearer $DRUCKREIF_TOKEN" -F document=@notes.md http://127.0.0.1:8080/v1/render --fail-with-body -o notes.pdf
@@ -52,7 +51,7 @@ Before you do this, know the limits:
 
 - **One token for everyone.** You cannot block a single person. That is fine for you or a small team, not for a public service.
 - **Outgoing connections are not blocked.** druckreif never needs any. Block them in your firewall, so that a break-in could not send data out.
-- **Updates are your job.** Run `make scan` regularly, and build the image again after updates.
+- **Updates are your job.** Watch the [releases](https://github.com/johannesheinz/druckreif/releases), download the new image and start the server again.
 
 ## Settings
 

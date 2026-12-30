@@ -18,7 +18,7 @@ Thank you for helping. Bug reports with a small example document are just as use
 
 ## Rules
 
-- **Tests:** every fix and feature gets a case in `tests/cases.json` or a test in `tests/servers.py`.
+- **Tests:** every fix and feature gets a case in `tests/cases.json`, a test in `tests/servers.py` or a Go test.
 - **Layout:** change the Typst and the LaTeX template together, run `make samples` and look at the pages. Add pictures to the pull request.
 - **Untrusted input:** documents can come from strangers. Never allow raw HTML, raw LaTeX, remote images or paths outside the input folder.
 - **Errors:** never guess. Unclear input is an error with a message that says what to do, and with the matching [exit code](docs/specification.md#exit-codes).

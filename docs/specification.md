@@ -273,33 +273,9 @@ Documents and archives are untrusted input.
 
 ## Licenses
 
-druckreif itself is under the MIT license. This is a working baseline, not
-legal advice.
-
--   Invoke Pandoc as a separate executable process rather than linking
-    it into the application as a library. Keep the process boundary
-    clear.
--   A hosted service that runs these tools on its own servers and
-    returns PDFs is generally not distributing the tools to users. GPL
-    source-disclosure obligations are generally triggered by
-    distribution, not merely by providing a network service. Reassess if
-    the architecture or component licenses change.
--   Distributing a Docker image, CLI bundle or installer that contains
-    third-party components is distribution. Include the applicable
-    license texts, copyright notices and other required notices.
--   For Pandoc distribution, satisfy the applicable GPL requirements,
-    including providing the corresponding source or a compliant
-    offer/access mechanism as required by the license.
--   For Typst, include Apache-2.0 license and applicable NOTICE
-    material.
--   When redistributing OFL fonts, include the OFL and preserve required
-    notices; comply with Reserved Font Name conditions where applicable.
--   Generated PDFs are not automatically subject to the licenses of the
-    tools used to create them. Check font embedding terms and any
-    content-specific licensing separately.
--   Maintain a `THIRD-PARTY-NOTICES.md` and a `licenses/` directory.
--   Generate and review a software bill of materials / license report
-    for release artifacts. `tools/scan.py` does this for the Docker image.
--   Re-check the actual versions and transitive dependencies included in
-    every release. Do not rely solely on the top-level project's
-    license.
+-   druckreif is under the MIT license.
+-   Pandoc (GPL) always runs as a separate program and is never linked.
+-   Every published archive and image contains the license texts of what is
+    in it. The [third-party notices](../THIRD-PARTY-NOTICES.md) list them.
+-   Every release includes the source of Pandoc and a list of the contents
+    of the Docker image (SBOM).

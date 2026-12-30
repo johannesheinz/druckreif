@@ -1,22 +1,18 @@
-# Before the Docker image becomes public
+# Release checklist
 
-The image is built and tested locally. These items are open before anyone else can download it. Running your own [server](server.md) does not need them. Status: 2026-12-28.
+What is open before the first release, and what is known about the Docker image. Status: 2026-12-30.
 
 ## Must be done
 
 - [ ] **Pandoc source (GPL).** Every release includes it, see `tools/pandoc_source.py`. The list of libraries comes from texts in the program, so one could be missing. Compare it once with a real build plan of Pandoc.
 - [ ] **Missing license texts.** Collect the notices of the libraries inside the official Pandoc program, and check that Typst's `NOTICE` covers its libraries. See [third-party notices](../THIRD-PARTY-NOTICES.md).
-- [ ] **Windows.** The Windows tests in GitHub Actions have never run. A release is only possible when they pass. Then try the ZIP once on a real Windows computer.
-- [ ] **First release.** The release workflow has never run, because there is no GitHub project yet. Try it with a private project first. Signing is skipped there.
-- [ ] **amd64 or arm64.** The release scans only the amd64 image. The contents are the same versions, but the arm64 one is not scanned.
-- [ ] **Security contact.** `SECURITY.md` exists. Turn on "Private vulnerability reporting" in the settings of the GitHub project, or the described button is missing.
+- [ ] **Scan for arm64.** The release scans only the amd64 image. The contents are the same versions, but the arm64 one is not scanned.
+- [ ] **Rehearsal.** The release workflow has never run. Try everything except publishing first.
 
 ## Should be done
 
-- [ ] **Regular scans.** GitHub Actions scans weekly. Decide who looks at a failed scan.
-- [ ] **Updates.** Renovate proposes them. Create its [access token](development.md#updates), and decide who merges Pandoc and Typst, and how fast after a security fix.
-- [ ] **Real amd64 machine.** amd64 is only tested under emulation.
-- [ ] **Real Linux host.** Check file ownership and `--interactive` with `docker/druckreif` in a normal Linux terminal.
+- [ ] **Real Windows computer.** Try the ZIP once. GitHub Actions runs the Windows tests, but not with the packed ZIP.
+- [ ] **`--interactive` in Docker.** Try it once with `docker/druckreif` in a normal Linux terminal.
 
 ## Result of the last scan
 

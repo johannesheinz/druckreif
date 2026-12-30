@@ -33,7 +33,7 @@ For a single test: `python3 tests/cli.py build/druckreif --backend typst --filte
 | `cmd/druckreif/` | The Go program: options, ZIP safety, limits, HTTP and MCP |
 | `assets/` | What the program needs to run: templates, filters, themes, fonts |
 | `tests/` | Tests, `cases.json`, and the test documents |
-| `tools/` | Scripts for fonts, samples and the security scan |
+| `tools/` | Scripts for fonts, samples, updates, releases and the security scan |
 | `docker/` | Image, start script and server configuration |
 | `bruno/` | Example requests for the server |
 | `docs/` | These guides and the theme pictures |
@@ -93,9 +93,9 @@ For fonts, programs and OSV-Scanner, Renovate only changes the version. Then `to
 GitHub Actions then runs all tests and the scan, and only if they pass, it publishes:
 
 - the program for macOS and Linux, each for arm64 and amd64, and for Windows on amd64, with checksums
-- the image `ghcr.io/OWNER/druckreif` for arm64 and amd64, with the version and as `latest`
+- the image `ghcr.io/johannesheinz/druckreif` for arm64 and amd64, with the version and as `latest`
 - the list of contents (SBOM) of the image, and the source of Pandoc, which its license requires
-- signatures. Check a download with `gh attestation verify FILE --repo OWNER/REPOSITORY`
+- signatures. Check a download with `gh attestation verify FILE --repo johannesheinz/druckreif`
 
 If a step fails, the release stays a hidden draft. Delete the draft. If nothing in the project has to change, run the workflow again. Otherwise fix the problem and take the next version, because version tags are protected and cannot be moved.
 
@@ -109,5 +109,3 @@ Code that differs is in `process_unix.go` and `process_windows.go`. After a chan
 
 - **A test document changed?** `python3 tests/build_documents.py` builds the ZIP files again.
 - **Tests pass, but does it look right?** Run `make samples` and look at the PDFs. Tests do not see a bad layout.
-
-Before the image is published, see the [release checklist](docker-release-checklist.md).
