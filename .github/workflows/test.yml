@@ -67,12 +67,16 @@ jobs:
           choco install poppler qpdf --yes --no-progress
           python docker/fetch_tools.py windows-amd64 "$RUNNER_TEMP/tools"
           echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+          echo "C:/ProgramData/chocolatey/bin" >> "$GITHUB_PATH"
       - run: python tools/fetch_fonts.py
       - run: go build -o build/druckreif.exe ./cmd/druckreif
       - run: build/druckreif.exe doctor
       - run: go test ./...
+      # Git's bash would put its own pdftotext first, which has no -bbox.
       - run: python tests/cli.py build/druckreif.exe --backend typst
+        shell: pwsh
       - run: python tests/servers.py build/druckreif.exe --filter local_mcp
+        shell: pwsh
 
   docker:
     runs-on: ubuntu-latest
