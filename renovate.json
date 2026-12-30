@@ -8,6 +8,7 @@
   "minimumReleaseAge": "7 days",
   "osvVulnerabilityAlerts": true,
   "prHourlyLimit": 0,
+  "dependencyDashboard": { "enabled": true, "autoclose": true },
   "ignorePaths": [],
   "commitMessageTopic": "{{depName}}",
   "customManagers": [
@@ -26,8 +27,16 @@
       "description": "Scanners",
       "customType": "regex",
       "managerFilePatterns": ["tools/scan.py"],
-      "matchStrings": ["\"(?<depName>[a-z./-]+):(?<currentValue>v[0-9.]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""],
+      "matchStrings": ["\"(?<depName>anchore/[a-z]+):(?<currentValue>v[0-9.]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""],
       "datasourceTemplate": "docker"
+    },
+    {
+      "description": "Its registry gives no release dates. tools/update_pins.py completes the update",
+      "customType": "regex",
+      "managerFilePatterns": ["tools/scan.py"],
+      "matchStrings": ["\"ghcr\\.io/(?<packageName>google/osv-scanner):(?<currentValue>v[0-9.]+)@"],
+      "depNameTemplate": "OSV Scanner",
+      "datasourceTemplate": "github-releases"
     }
   ],
   "packageRules": [
@@ -72,10 +81,18 @@
       "allowedVersions": "/-unicode/"
     },
     {
-      "description": "This registry does not tell when an image was published",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/**"],
-      "minimumReleaseAgeBehaviour": "timestamp-optional"
+      "matchDepNames": ["OSV Scanner"],
+      "postUpgradeTasks": {
+        "commands": ["python3 tools/update_pins.py \"{{{depName}}}\""],
+        "fileFilters": ["tools/scan.py"],
+        "installTools": { "python": {} }
+      }
+    },
+    {
+      "description": "Its registry gives no release dates",
+      "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
+      "overrideDatasource": "github-releases",
+      "overridePackageName": "renovatebot/renovate"
     }
   ]
 }
