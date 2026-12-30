@@ -16,6 +16,8 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
+from libraries import libraries
+
 ROOT = Path(__file__).resolve().parent.parent
 PIN_FILES = ["assets/fonts.json", "docker/tools.json", "tests/tools.json"]
 NOTICES = "THIRD-PARTY-NOTICES.md"
@@ -115,6 +117,8 @@ def check(lists):
     texts = with_versions(pin for pins in lists.values() for pin in pins)
     if outdated := [path for path, text in texts.items() if text != read(path)]:
         sys.exit(f"other versions than in {', '.join(PIN_FILES)}: {', '.join(outdated)}")
+    for tool in ("Pandoc", "Typst"):
+        libraries(tool)
     print("ok versions")
 
 

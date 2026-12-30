@@ -34,6 +34,7 @@ COPY --from=downloads /root-folders/ /
 COPY --from=downloads /tools/bin/ /usr/local/bin/
 COPY --from=downloads /src/assets/fonts/ /opt/druckreif/assets/fonts/
 COPY --from=downloads /tools/licenses/ /licenses/
+COPY docker/licenses/ /licenses/
 COPY licenses/ /licenses/fonts/
 COPY LICENSE THIRD-PARTY-NOTICES.md /licenses/
 COPY --from=program /licenses/ /licenses/
