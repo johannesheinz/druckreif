@@ -20,7 +20,8 @@ make test
 | `make test` | Go tests, all test documents with both backends, and the servers |
 | `make docker-test` | Builds and tests the Docker image |
 | `make samples` | Renders sample PDFs to `build/samples`, with Typst and LaTeX side by side in `compare/`, and the pictures in `docs/themes` |
-| `make scan` | Lists the contents of the image and its known vulnerabilities in `build/scan` |
+| `make scan` | Lists the contents of the images and their known vulnerabilities in `build/scan` |
+| `make licenses` | Collects the libraries of Pandoc and Typst with their licenses, after an [update](#updates) |
 | `make clean` | Deletes `build` |
 | `python3 tools/update_pins.py "Typst"` | Completes an update of a font or program, see [updates](#updates) |
 
@@ -37,7 +38,7 @@ For a single test: `python3 tests/cli.py build/druckreif --backend typst --filte
 | `docker/` | Image, start script and server configuration |
 | `bruno/` | Example requests for the server |
 | `docs/` | These guides and the theme pictures |
-| `licenses/` | License texts of the fonts |
+| `licenses/` | License texts of the fonts. Those of Pandoc, Typst and their libraries are in `docker/licenses/` |
 | `build/` | Everything that is generated. Not in git |
 
 ## How it works
@@ -52,7 +53,7 @@ The command line, the server and MCP all use this one path.
 ## Automatic checks
 
 - **Every pull request and every push to `main`:** GitHub Actions runs `make test` and `make docker-test` on Linux. On Windows, it runs the Go tests, all documents with Typst, and the local MCP server.
-- **Every week:** `make scan` fails if the image has a vulnerability that is not in `tools/accepted_findings.txt`.
+- **Every week:** `make scan` fails if an image has a vulnerability that is not in `tools/accepted_findings.txt`.
 - **Every week:** Renovate looks for new versions, see [updates](#updates).
 
 ## Updates
@@ -71,6 +72,8 @@ For fonts, programs and OSV-Scanner, Renovate only changes the version. Then `to
 
 **Before you merge a font, Pandoc, Typst or Tectonic:** run `make samples` and look at the pages. Install the same version on your computer, because druckreif only accepts the pinned one.
 
+**Pandoc and Typst also need** `make licenses` on the branch of the pull request. The tests fail until you commit its result, because Renovate cannot run Docker.
+
 **Two pull requests are in conflict?** This is normal, because some of them change the same line. After you merge one, start the workflow "Renovate" by hand, and it builds the other one again.
 
 **Update one by hand:** change its `version` in the JSON file and run `python3 tools/update_pins.py "NAME"`.
@@ -88,13 +91,14 @@ For fonts, programs and OSV-Scanner, Renovate only changes the version. Then `to
 
 1. Check that `main` is ready: the last checks passed, and nothing is open in the [release checklist](docker-release-checklist.md).
 2. Choose the version: a new last number for fixes, a new middle number for features, and a new first number if existing use breaks.
-3. Push a tag: `git tag -a v1.0.0 -m "druckreif 1.0.0" && git push origin v1.0.0`
+3. After changes to the packing or the release workflow, start the workflow "Release" by hand. This is a rehearsal: it builds, scans and tries everything, but publishes nothing. The files are attached to the run for 5 days.
+4. Push a tag: `git tag -a v1.0.0 -m "druckreif 1.0.0" && git push origin v1.0.0`
 
-GitHub Actions then runs all tests and the scan, and only if they pass, it publishes:
+GitHub Actions then runs all tests and the scan, renders a document with the packed Windows program, and only if all of this works, it publishes:
 
 - the program for macOS and Linux, each for arm64 and amd64, and for Windows on amd64, with checksums
 - the image `ghcr.io/johannesheinz/druckreif` for arm64 and amd64, with the version and as `latest`
-- the list of contents (SBOM) of the image, and the source of Pandoc, which its license requires
+- the list of contents (SBOM) of both images, and the source of Pandoc, which its license requires
 - signatures. Check a download with `gh attestation verify FILE --repo johannesheinz/druckreif`
 
 If a step fails, the release stays a hidden draft. Delete the draft. If nothing in the project has to change, run the workflow again. Otherwise fix the problem and take the next version, because version tags are protected and cannot be moved.

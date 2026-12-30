@@ -23,5 +23,5 @@ jobs:
         with:
           name: scan
           path: |
-            build/scan/sbom.cdx.json
+            build/scan/sbom-*.cdx.json
             build/scan/vulnerabilities.txt

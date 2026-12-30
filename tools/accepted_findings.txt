@@ -1,5 +1,4 @@
-# Known findings in Typst. As far as we can tell from its dependencies, no document can reach them,
-# see docs/docker-release-checklist.md.
+# Known findings. As far as we can tell, no document can reach them, see docs/docker-release-checklist.md.
 # "make scan" fails if it finds anything else. Delete a line when a new version fixes it.
 RUSTSEC-2025-0141   bincode
 RUSTSEC-2026-0543   chrono
@@ -27,3 +26,4 @@ RUSTSEC-2026-0429   zip
 RUSTSEC-2026-0369   zip
 RUSTSEC-2026-0368   zip
 RUSTSEC-2026-0367   zip
+HSEC-2023-0007      base

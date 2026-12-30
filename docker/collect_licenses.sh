@@ -4,7 +4,7 @@ set -eu
 
 copy_licenses() { # NAME FOLDER
     mkdir -p "$target/$1"
-    find "$2" -maxdepth 1 -type f \( -iname 'licen[sc]e*' -o -iname 'copying*' -o -iname 'copyright*' -o -iname 'notice*' -o -iname 'patents*' \) \
+    find "$2" -maxdepth 1 -type f ! -name '*.go' \( -iname 'licen[sc]e*' -o -iname 'copying*' -o -iname 'copyright*' -o -iname 'notice*' -o -iname 'patents*' \) \
         -exec cp {} "$target/$1/" \;
     if [ -z "$(ls "$target/$1")" ]; then
         echo "no license text found for $1" >&2

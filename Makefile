@@ -1,7 +1,7 @@
 PROGRAM = build/druckreif
 VERSION ?= dev
 
-.PHONY: help setup build test docker docker-test samples scan release-files clean
+.PHONY: help setup build test docker docker-test samples licenses scan release-files clean
 
 help: ## Show this list
 	@awk -F ':.*## ' '/^[a-z-]+:.*## /{printf "make %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -31,8 +31,13 @@ docker-test: docker ## Test the Docker image
 samples: build ## Render sample PDFs to build/samples and the pictures in docs/themes
 	python3 tools/samples/build.py $(PROGRAM)
 
-scan: docker ## List the contents of the Docker image and its known vulnerabilities
-	python3 tools/scan.py
+licenses: ## Collect the libraries of Pandoc and Typst after an update
+	python3 tools/libraries.py
+
+scan: ## List the contents of the Docker images and their known vulnerabilities
+	docker build --file docker/Dockerfile --build-arg VERSION=$(VERSION) --platform linux/amd64 --tag druckreif:amd64 .
+	docker build --file docker/Dockerfile --build-arg VERSION=$(VERSION) --platform linux/arm64 --tag druckreif:arm64 .
+	python3 tools/scan.py druckreif:amd64 druckreif:arm64
 
 release-files: ## Pack the program for every platform: make release-files VERSION=1.0.0
 	python3 tools/build_release.py $(VERSION)

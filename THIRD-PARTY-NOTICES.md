@@ -28,6 +28,10 @@ This repository does not contain them. The Docker image contains the unmodified 
 | Typst 0.15.1 | Apache-2.0 | [typst/typst, tag v0.15.1](https://github.com/typst/typst/tree/v0.15.1) | yes |
 | Tectonic 0.17.0 | MIT | [tectonic-typesetting/tectonic, tag tectonic@0.17.0](https://github.com/tectonic-typesetting/tectonic/tree/tectonic%400.17.0) | no |
 
+## Libraries in Pandoc and Typst
+
+Both programs contain hundreds of libraries. They are listed with their licenses and license texts in two files, [in the project](https://github.com/johannesheinz/druckreif/tree/main/docker/licenses) and in `/licenses` of the image. Pandoc also contains GMP (LGPL-3.0-or-later or GPL-2.0-or-later).
+
 ## Libraries in the Go program
 
 All of them are listed in `go.mod`. The Docker build collects their license texts in `/licenses/go-packages`.

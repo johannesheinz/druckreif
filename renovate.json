@@ -75,6 +75,12 @@
       }
     },
     {
+      "matchDepNames": ["Pandoc", "Typst"],
+      "prBodyNotes": [
+        "**The tests fail until the library list is updated.** Run `make licenses` on this branch and commit the result. Then run `make samples` and look at the pages."
+      ]
+    },
+    {
       "description": "Its releases are named by date, such as 2026-09-24-unicode18_0",
       "matchDepNames": ["Noto Color Emoji"],
       "versioning": "regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})-unicode",

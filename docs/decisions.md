@@ -125,6 +125,12 @@ Measured in December 2026 on an Apple M4 Pro, for the command line only.
 - **Price:** the app has to be created once, and its private key is a secret of the GitHub project.
 - **Rule:** nothing is merged automatically, because a new version can change the layout.
 
+### The libraries of Pandoc come from its build plan
+
+- **Alternatives:** the names in the program, which we used first.
+- **Why:** the program does not name all of its libraries. About 40 were missing, so the published source and the security scan were incomplete. Now the package manager of Haskell calculates the same selection as for the official program, and the result has to contain every library that the program names.
+- **Price:** `make licenses` needs Docker, so Renovate cannot run it.
+
 ### A rebuilt git history
 
 - **Why:** the first repository contained all five languages. The history here was rebuilt from its real commits, with their dates, but only with the Go version. Small follow-up commits were combined. Each commit builds, but only the newest state was fully tested again.
