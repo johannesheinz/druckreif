@@ -4,7 +4,7 @@ What is open before the first release, and what is known about the Docker image.
 
 ## Must be done
 
-- [ ] **Rehearsal.** Start the workflow "Release" by hand on `main`, see [Publish a release](development.md#publish-a-release).
+Nothing. The [rehearsal](development.md#publish-a-release) passed on 2026-12-30.
 
 ## Should be done
 
