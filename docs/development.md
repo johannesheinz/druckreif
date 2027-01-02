@@ -37,7 +37,7 @@ For a single test: `python3 tests/cli.py build/druckreif --backend typst --filte
 | `tools/` | Scripts for fonts, samples, updates, releases and the security scan |
 | `docker/` | Image, start script and server configuration |
 | `bruno/` | Example requests for the server |
-| `docs/` | These guides and the theme pictures |
+| `docs/` | These guides, the theme pictures and the logo |
 | `licenses/` | License texts of the fonts. Those of Pandoc, Typst and their libraries are in `docker/licenses/` |
 | `build/` | Everything that is generated. Not in git |
 

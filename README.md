@@ -1,4 +1,9 @@
-# druckreif
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-dark.svg">
+    <img src="docs/logo/logo.svg" width="380" alt="druckreif">
+  </picture>
+</h1>
 
 Turns Markdown into print-quality PDFs, on your own computer or your own server.
 
