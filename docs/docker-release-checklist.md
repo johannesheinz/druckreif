@@ -1,10 +1,10 @@
 # Release checklist
 
-What is open before the first release, and what is known about the Docker image. Status: 2026-12-30.
+What to check before a release, and what is known about the Docker image. Status: 2027-01-02.
 
 ## Must be done
 
-Nothing. The [rehearsal](development.md#publish-a-release) passed on 2026-12-30.
+Nothing. Version 1.0.0 was published on 2026-12-31.
 
 ## Should be done
 
